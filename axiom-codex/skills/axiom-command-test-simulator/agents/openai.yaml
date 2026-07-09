@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Test Simulator"
+  short_description: "Launch simulator testing agent for test scenarios and visual verification"
+policy:
+  allow_implicit_invocation: false

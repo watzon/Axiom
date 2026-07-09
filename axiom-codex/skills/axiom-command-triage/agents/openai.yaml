@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Triage"
+  short_description: "Triage a corpus of production crashes/hangs from Sentry or App Store Connect"
+policy:
+  allow_implicit_invocation: false

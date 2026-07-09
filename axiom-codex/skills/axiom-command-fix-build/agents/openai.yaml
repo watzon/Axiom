@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Fix Build"
+  short_description: "Diagnose and fix Xcode build failures (uses the build-fixer specialist workflow)"
+policy:
+  allow_implicit_invocation: false

@@ -11,7 +11,11 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { translateHooksToCodex, shouldCopyHookScript } from "./codex-hooks.js";
+import {
+  rewriteHookScriptForCodex,
+  translateHooksToCodex,
+  shouldCopyHookScript,
+} from "./codex-hooks.js";
 
 // Synthetic Claude Code hooks.json (subset of Axiom's real manifest) exercising:
 // a Read-matched group (must drop), a Bash-matched group (must survive), and two
@@ -116,5 +120,15 @@ describe("shouldCopyHookScript", () => {
   it("skips non-script files (metadata.txt, hooks.json)", () => {
     assert.equal(shouldCopyHookScript("metadata.txt"), false);
     assert.equal(shouldCopyHookScript("hooks.json"), false);
+  });
+});
+
+describe("rewriteHookScriptForCodex", () => {
+  it("rewrites model-visible Claude command and skill instructions", () => {
+    const source = "Use /axiom:status and 'axiom:axiom-tools'; use the 'Skill' tool; read using the `Read` tool.";
+    assert.equal(
+      rewriteHookScriptForCodex(source),
+      "Use $axiom-command-status and '$axiom-tools'; invoke the matching `$axiom-*` skill; read using Codex file-reading tools.",
+    );
   });
 });

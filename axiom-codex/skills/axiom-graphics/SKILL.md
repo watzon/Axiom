@@ -1,9 +1,11 @@
 ---
 name: axiom-graphics
-description: Use when working with ANY GPU rendering, Metal, OpenGL migration, shaders, 3D content, RealityKit, AR, USD/USDZ files, or display performance. Covers Metal migration, shader conversion, RealityKit ECS, RealityView, USDKit, ProMotion.
+description: >-
+  Use when working with ANY GPU rendering, Metal, OpenGL migration, shaders, 3D
+  content, RealityKit, AR, USD/USDZ files, or display performance. Covers Metal
+  migration, shader conversion, RealityKit ECS, RealityView, USDKit, ProMotion.
 license: MIT
 ---
-
 # Graphics
 
 **You MUST use this skill for ANY GPU rendering, graphics programming, 3D content display, or display performance work.**

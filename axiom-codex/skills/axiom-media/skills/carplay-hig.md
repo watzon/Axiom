@@ -428,8 +428,8 @@ For navigation-specific testing (cluster configurations, HUD metadata, screen si
 - `carplay-templates-ref.md` — per-template reference *(planned)*
 - `carplay-navigation-ref.md` — navigation-specific (base view, instrument cluster, HUD, multitouch) *(planned)*
 - `avfoundation-ref.md` — AVAudioSession configuration for voice prompts
-- `/skill axiom-integration` — App Intents and SiriKit integration for voice-first flows
-- `/skill axiom-design` — general HIG principles (typography, color, Liquid Glass)
+- `$axiom-integration` — App Intents and SiriKit integration for voice-first flows
+- `$axiom-design` — general HIG principles (typography, color, Liquid Glass)
 
 **Regulatory backdrop (why CarPlay rules are stricter than iOS):**
 

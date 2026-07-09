@@ -1,3 +1,5 @@
 interface:
   display_name: "Vision"
   short_description: "Implementing ANY computer vision feature"
+policy:
+  allow_implicit_invocation: true

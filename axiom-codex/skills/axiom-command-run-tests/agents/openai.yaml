@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Run Tests"
+  short_description: "Run XCUITests and parse results using the test-runner specialist workflow"
+policy:
+  allow_implicit_invocation: false

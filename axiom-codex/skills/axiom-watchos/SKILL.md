@@ -1,9 +1,11 @@
 ---
 name: axiom-watchos
-description: Use when building ANY watchOS app — app structure, independent apps, Watch Connectivity, Smart Stack widgets, complications, controls, RelevanceKit, background tasks, ClockKit migration.
+description: >-
+  Use when building ANY watchOS app — app structure, independent apps, Watch
+  Connectivity, Smart Stack widgets, complications, controls, RelevanceKit,
+  background tasks, ClockKit migration.
 license: MIT
 ---
-
 # watchOS Development
 
 **You MUST use this skill for ANY watchOS-specific development including app structure, independent apps, Watch Connectivity, complications and Smart Stack widgets, controls, Live Activities on watch, background tasks, and ClockKit migration.**

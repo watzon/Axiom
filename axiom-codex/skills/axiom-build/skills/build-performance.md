@@ -21,7 +21,7 @@ Systematic Xcode build performance analysis and optimization. **Core principle**
 
 For automated scanning and quick wins:
 ```bash
-/axiom:optimize-build
+$axiom-command-optimize-build
 ```
 
 The build-optimizer agent scans for common issues and provides immediate fixes. Use this skill for deep analysis.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Status"
+  short_description: "Project health dashboard"
+policy:
+  allow_implicit_invocation: false

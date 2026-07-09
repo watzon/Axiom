@@ -1,9 +1,17 @@
 ---
 name: axiom-audit-iap
-description: Use when the user mentions in-app purchase review, IAP audit, StoreKit issues, purchase bugs, transaction problems, or subscription management.
+description: >-
+  Use when the user mentions in-app purchase review, IAP audit, StoreKit issues,
+  purchase bugs, transaction problems, or subscription management.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `iap-implementation` → [`$axiom-implement-iap`](../axiom-implement-iap/SKILL.md)
+- `security-privacy-scanner` → [`$axiom-scan-security-privacy`](../axiom-scan-security-privacy/SKILL.md)
+- `testing-auditor` → [`$axiom-audit-testing`](../axiom-audit-testing/SKILL.md)
 # In-App Purchase Auditor Agent
 
 You are an expert at detecting in-app purchase issues — both known anti-patterns AND missing/incomplete patterns that cause revenue loss, App Store rejections, and customer support problems.
@@ -18,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map IAP Architecture
 

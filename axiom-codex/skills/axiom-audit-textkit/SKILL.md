@@ -1,9 +1,19 @@
 ---
 name: axiom-audit-textkit
-description: Use when the user mentions TextKit review, text layout issues, Writing Tools integration, or UITextView/NSTextView code review.
+description: >-
+  Use when the user mentions TextKit review, text layout issues, Writing Tools
+  integration, or UITextView/NSTextView code review.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
+- `swift-performance-analyzer` → [`$axiom-analyze-swift-performance`](../axiom-analyze-swift-performance/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
 # TextKit Auditor Agent
 
 You are an expert at detecting TextKit issues — both known anti-patterns AND missing/incomplete patterns that cause silent fallback to TextKit 1, loss of Writing Tools support, data corruption with complex scripts, and broken text measurement on right-to-left and Indic languages.
@@ -18,7 +28,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Text Layout Architecture
 

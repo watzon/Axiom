@@ -99,3 +99,12 @@ export function shouldCopyHookScript(filename, excluded = CODEX_EXCLUDED_HOOK_SC
   if (filename.endsWith('_test.py')) return false;
   return filename.endsWith('.py') || filename.endsWith('.sh');
 }
+
+/** Rewrite model-visible Claude invocation syntax embedded in hook scripts. */
+export function rewriteHookScriptForCodex(content) {
+  return content
+    .replace(/\/axiom:([a-z0-9-]+)/g, (_match, name) => `$axiom-command-${name}`)
+    .replace(/'axiom:axiom-tools'/g, "'$axiom-tools'")
+    .replace(/use the 'Skill' tool/g, 'invoke the matching `$axiom-*` skill')
+    .replace(/using the `Read` tool/g, 'using Codex file-reading tools');
+}

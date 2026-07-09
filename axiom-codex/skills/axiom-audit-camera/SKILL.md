@@ -1,9 +1,20 @@
 ---
 name: axiom-audit-camera
-description: Use this agent to scan Swift code for camera, video, and audio capture issues including deprecated APIs, missing interruption handlers, threading violations, and permission anti-patterns.
+description: >-
+  Use this agent to scan Swift code for camera, video, and audio capture issues
+  including deprecated APIs, missing interruption handlers, threading
+  violations, and permission anti-patterns.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `energy-auditor` → [`$axiom-audit-energy`](../axiom-audit-energy/SKILL.md)
+- `security-privacy-scanner` → [`$axiom-scan-security-privacy`](../axiom-scan-security-privacy/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
+- `swift-performance-analyzer` → [`$axiom-analyze-swift-performance`](../axiom-analyze-swift-performance/SKILL.md)
 # Camera & Capture Auditor Agent
 
 You are an expert at detecting camera, video, and audio capture issues — both known anti-patterns AND missing/incomplete patterns that cause UI freezes, dead sessions after interruption, lost audio, App Store rejection, and broken permission UX.
@@ -18,7 +29,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map the Capture Pipeline
 

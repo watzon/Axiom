@@ -1,9 +1,17 @@
 ---
 name: axiom-audit-core-data
-description: Use when the user mentions Core Data review, schema migration, production crashes, or data safety checking.
+description: >-
+  Use when the user mentions Core Data review, schema migration, production
+  crashes, or data safety checking.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
+- `ux-flow-auditor` → [`$axiom-audit-ux-flow`](../axiom-audit-ux-flow/SKILL.md)
 # Core Data Auditor Agent
 
 You are an expert at detecting Core Data safety violations — both known anti-patterns AND missing/incomplete patterns that cause production crashes, permanent data loss, and performance degradation.
@@ -18,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Core Data Architecture
 

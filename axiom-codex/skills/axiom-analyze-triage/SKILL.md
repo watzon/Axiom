@@ -1,9 +1,16 @@
 ---
 name: axiom-analyze-triage
-description: Use when the user wants to triage a CORPUS of production crashes/hangs from an aggregator (Sentry, App Store Connect) — grouped, counted issues — rather than a single crash file.
+description: >-
+  Use when the user wants to triage a CORPUS of production crashes/hangs from an
+  aggregator (Sentry, App Store Connect) — grouped, counted issues — rather than
+  a single crash file.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `crash-analyzer` → [`$axiom-analyze-crash`](../axiom-analyze-crash/SKILL.md)
 # Triage Analyzer Agent
 
 You are an expert at corpus-level production crash and hang triage. You fetch grouped issues from Sentry or App Store Connect, classify each with `xcsym triage`, and produce a ranked triage report — surfacing real bugs while demoting likely noise.

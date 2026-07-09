@@ -1,9 +1,11 @@
 ---
 name: axiom-security
-description: Use when storing credentials securely, encrypting data, implementing passkeys, securing AI/agentic features against prompt injection, code signing, or managing certificates and provisioning profiles.
+description: >-
+  Use when storing credentials securely, encrypting data, implementing passkeys,
+  securing AI/agentic features against prompt injection, code signing, or
+  managing certificates and provisioning profiles.
 license: MIT
 ---
-
 # Security & Credentials
 
 **You MUST use this skill for ANY keychain, encryption, passkey, app integrity, agentic/AI feature security, file protection, or code signing work.**
@@ -65,10 +67,10 @@ digraph security {
 7a. Code signing error troubleshooting? → `skills/code-signing-diag.md`
 7b. Certificate CLI commands, profile inspection? → `skills/code-signing-ref.md`
 8. Build/upload failures after signing? → See axiom-build
-9. App Store submission prep? → `/skill axiom-shipping`
+9. App Store submission prep? → `$axiom-shipping`
 10. Privacy manifests, tracking transparency? → See axiom-integration
-11. Data persistence (SwiftData, Core Data, storage strategy)? → `/skill axiom-data`
-12. TLS configuration, certificate pinning for network requests? → `/skill axiom-networking`
+11. Data persistence (SwiftData, Core Data, storage strategy)? → `$axiom-data`
+12. TLS configuration, certificate pinning for network requests? → `$axiom-networking`
 13. Want automated security scan? → security-privacy-scanner (Agent)
 
 ## Conflict Resolution

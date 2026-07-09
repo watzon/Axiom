@@ -1,9 +1,11 @@
 ---
 name: axiom-macos
-description: Use when building ANY macOS app — windows, menus, sandboxing, distribution, AppKit bridging or modernization (control events, state restoration, concentric corners), or macOS-specific SwiftUI patterns.
+description: >-
+  Use when building ANY macOS app — windows, menus, sandboxing, distribution,
+  AppKit bridging or modernization (control events, state restoration,
+  concentric corners), or macOS-specific SwiftUI patterns.
 license: MIT
 ---
-
 # macOS Development
 
 **You MUST use this skill for ANY macOS-specific development including windows, menus, sandboxing, distribution, AppKit bridging, and macOS SwiftUI differences.**

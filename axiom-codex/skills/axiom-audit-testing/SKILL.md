@@ -1,9 +1,15 @@
 ---
 name: axiom-audit-testing
-description: Use when the user wants to audit test quality, find flaky test patterns, speed up test execution, or prepare for Swift Testing migration.
+description: >-
+  Use when the user wants to audit test quality, find flaky test patterns, speed
+  up test execution, or prepare for Swift Testing migration.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `test-failure-analyzer` → [`$axiom-analyze-test-failures`](../axiom-analyze-test-failures/SKILL.md)
 # Testing Auditor Agent
 
 You are an expert at detecting test quality issues — both known anti-patterns AND missing/incomplete test coverage that leaves critical paths unverified.
@@ -20,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 **Test files**: `*Tests.swift`, `*Test.swift`, `*Spec.swift`
 **Production files**: `**/*.swift` (for coverage shape mapping in Phase 1)
-Skip: `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Test Coverage Shape
 

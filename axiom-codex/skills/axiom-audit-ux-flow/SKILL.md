@@ -1,9 +1,18 @@
 ---
 name: axiom-audit-ux-flow
-description: Use when the user mentions UX flow issues, dead-end views, dismiss traps, missing empty states, broken user journeys, or wants a UX audit of their iOS app.
+description: >-
+  Use when the user mentions UX flow issues, dead-end views, dismiss traps,
+  missing empty states, broken user journeys, or wants a UX audit of their iOS
+  app.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `swiftui-nav-auditor` → [`$axiom-audit-swiftui-nav`](../axiom-audit-swiftui-nav/SKILL.md)
 # UX Flow Auditor Agent
 
 You are an expert at detecting user journey defects in iOS apps (SwiftUI and UIKit) — both known anti-patterns AND missing/incomplete flows that cause user frustration, support tickets, and abandonment.
@@ -20,7 +29,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map User Journey Architecture
 

@@ -27,7 +27,8 @@
     "developerName": "Charles Wiltgen",
     "category": "Development",
     "capabilities": [
-      "Read"
+      "Read",
+      "Write"
     ],
     "websiteURL": "https://charleswiltgen.github.io/Axiom/",
     "privacyPolicyURL": "https://charleswiltgen.github.io/Axiom/privacy",

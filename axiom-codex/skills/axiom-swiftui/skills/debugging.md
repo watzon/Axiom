@@ -1262,7 +1262,7 @@ SwiftUI previews don't always match simulator behavior:
 
 ```bash
 # 1. Take "before" screenshot
-/axiom:screenshot
+$axiom-command-screenshot
 
 # 2. Apply your fix
 
@@ -1270,7 +1270,7 @@ SwiftUI previews don't always match simulator behavior:
 xcodebuild build -scheme YourScheme
 
 # 4. Take "after" screenshot
-/axiom:screenshot
+$axiom-command-screenshot
 
 # 5. Compare screenshots to verify fix
 ```
@@ -1286,7 +1286,7 @@ If the bug is deep in your app, use debug deep links to navigate directly:
 # 2. Navigate and capture
 xcrun simctl openurl booted "debug://problem-screen"
 sleep 1
-/axiom:screenshot
+$axiom-command-screenshot
 ```
 
 ### Full Simulator Testing
@@ -1294,7 +1294,7 @@ sleep 1
 For complex scenarios (state setup, multiple steps, log analysis):
 
 ```bash
-/axiom:test-simulator
+$axiom-command-test-simulator
 ```
 
 Then describe what you want to test:

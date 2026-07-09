@@ -1,9 +1,10 @@
 ---
 name: axiom-design
-description: Use when making design decisions, implementing HIG patterns, Liquid Glass, SF Symbols, typography, or structuring app entry points and authentication flows.
+description: >-
+  Use when making design decisions, implementing HIG patterns, Liquid Glass, SF
+  Symbols, typography, or structuring app entry points and authentication flows.
 license: MIT
 ---
-
 # Design & HIG
 
 **You MUST use this skill for ANY visual design, HIG compliance, Liquid Glass, SF Symbols, typography, or app composition work.**
@@ -49,11 +50,11 @@ digraph design {
 3a. Need SF Symbols API syntax / UIKit equivalents / availability check? → `skills/sf-symbols-ref.md`
 4. Font selection / Dynamic Type / text styles / tracking / leading? → `skills/typography-ref.md`
 5. App entry point / auth flow / root view switching / scene lifecycle? → `skills/app-composition.md`
-6. SwiftUI view implementation? → `/skill axiom-swiftui`
-7. TextKit / rich text editing / Writing Tools? → `/skill axiom-uikit`
-8. Accessibility compliance (VoiceOver, contrast, touch targets)? → `/skill axiom-accessibility`
+6. SwiftUI view implementation? → `$axiom-swiftui`
+7. TextKit / rich text editing / Writing Tools? → `$axiom-uikit`
+8. Accessibility compliance (VoiceOver, contrast, touch targets)? → `$axiom-accessibility`
 9. Audit UI for Liquid Glass adoption? → liquid-glass-auditor (Agent — surfaces migration opportunities AND adoption-completeness gaps: variant discipline, nesting hygiene, availability gating, primary-action tinting, accessibility re-check; scores ADOPTED / PARTIAL / NOT ADOPTED)
-10. CarPlay app design, categories, driver-distraction rules? → `/skill axiom-media` (carplay-hig.md)
+10. CarPlay app design, categories, driver-distraction rules? → `$axiom-media` (carplay-hig.md)
 
 #### Platform-specific HIG
 - watchOS design (glanceable UI, watchOS 10 navigation) → See axiom-watchos (skills/design-for-watchos.md)
@@ -173,7 +174,7 @@ User: "How do I switch between login and main screens?"
 -> Read: `skills/app-composition.md`
 
 User: "Check my app's UI for HIG compliance"
--> Read: `skills/hig.md`, then `/skill axiom-accessibility` for contrast/Dynamic Type
+-> Read: `skills/hig.md`, then `$axiom-accessibility` for contrast/Dynamic Type
 
 User: "I want my download button icon to animate"
 -> Read: `skills/sf-symbols.md`

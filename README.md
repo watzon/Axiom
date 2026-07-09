@@ -30,6 +30,18 @@ Every discipline skill is TDD-tested against real developer pressure scenarios. 
 
 Then search for "axiom" in the `/plugin` menu and install.
 
+### Codex (native plugin)
+
+```bash
+codex plugin marketplace add CharlesWiltgen/Axiom
+codex plugin add axiom@axiom-marketplace
+```
+
+The Codex build includes all 27 domain routers, all 41 specialist agents as
+Codex skills, all 15 command workflows as explicit `$axiom-command-*` skills,
+the Axiom MCP server, and compatible lifecycle hooks. See the
+[Codex setup guide](https://charleswiltgen.github.io/Axiom/start/codex-install).
+
 ### MCP (VS Code, Cursor, Gemini CLI, and more)
 
 See the [MCP setup guide](https://charleswiltgen.github.io/Axiom/start/mcp-install).
@@ -69,6 +81,10 @@ You can also use commands directly:
 /axiom:audit concurrency # Check for data races
 /axiom:health-check     # Run all relevant auditors
 ```
+
+In Codex, use the corresponding explicit skills, for example
+`$axiom-command-console`, `$axiom-command-fix-build`, and
+`$axiom-command-audit memory`.
 
 ## Documentation
 

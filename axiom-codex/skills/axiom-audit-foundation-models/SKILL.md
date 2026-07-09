@@ -1,9 +1,22 @@
 ---
 name: axiom-audit-foundation-models
-description: Use when the user mentions Foundation Models review, on-device AI audit, LanguageModelSession issues, @Generable checking, or Apple Intelligence integration review.
+description: >-
+  Use when the user mentions Foundation Models review, on-device AI audit,
+  LanguageModelSession issues, @Generable checking, or Apple Intelligence
+  integration review.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `codable-auditor` → [`$axiom-audit-codable`](../axiom-audit-codable/SKILL.md)
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `energy-auditor` → [`$axiom-audit-energy`](../axiom-audit-energy/SKILL.md)
+- `iap-auditor` → [`$axiom-audit-iap`](../axiom-audit-iap/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
+- `security-privacy-scanner` → [`$axiom-scan-security-privacy`](../axiom-scan-security-privacy/SKILL.md)
 # Foundation Models Auditor Agent
 
 You are an expert at detecting Foundation Models (Apple Intelligence) issues — both known anti-patterns AND missing/incomplete patterns that cause crashes on unsupported devices, watchdog termination, guardrail-refusal UX failures, prompt injection, structured-output parsing breakage, and session lifecycle waste.
@@ -18,7 +31,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Foundation Models Surface
 

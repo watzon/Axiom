@@ -1,9 +1,11 @@
 ---
 name: axiom-build
-description: Use when ANY iOS build fails, test crashes, Xcode misbehaves, or environment issue occurs before debugging code. Covers build failures, compilation errors, dependency conflicts, simulator problems, environment-first diagnostics.
+description: >-
+  Use when ANY iOS build fails, test crashes, Xcode misbehaves, or environment
+  issue occurs before debugging code. Covers build failures, compilation errors,
+  dependency conflicts, simulator problems, environment-first diagnostics.
 license: MIT
 ---
-
 # Build & Environment
 
 **You MUST use this skill for ANY build, environment, or Xcode-related issue before debugging application code.**
@@ -78,7 +80,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why security-privacy-scanner**: Specialized agent that scans for security vulnerabilities and privacy compliance issues.
 
-**Invoke**: Launch `security-privacy-scanner` agent or `/axiom:audit security`
+**Invoke**: Launch `security-privacy-scanner` agent or `$axiom-command-audit security`
 
 ---
 
@@ -92,7 +94,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why modernization-helper**: Specialized agent that scans for legacy patterns and provides migration paths with code examples.
 
-**Invoke**: Launch `modernization-helper` agent or `/axiom:audit modernization`
+**Invoke**: Launch `modernization-helper` agent or `$axiom-command-audit modernization`
 
 ---
 
@@ -106,7 +108,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why build-fixer**: Autonomous agent that checks zombie processes, Derived Data, SPM cache, and simulator state before investigating code. Saves 30+ minutes on environment issues.
 
-**Invoke**: Launch `build-fixer` agent or `/axiom:fix-build`
+**Invoke**: Launch `build-fixer` agent or `$axiom-command-fix-build`
 
 ---
 
@@ -120,7 +122,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why build-optimizer**: Scans Xcode projects for build performance optimizations — slow type checking, expensive scripts, suboptimal settings — to reduce build times by 30-50%.
 
-**Invoke**: Launch `build-optimizer` agent or `/axiom:optimize-build`
+**Invoke**: Launch `build-optimizer` agent or `$axiom-command-optimize-build`
 
 ---
 
@@ -174,7 +176,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why crash-analyzer**: Autonomous agent that parses crash reports, identifies patterns (null pointer, Swift runtime, watchdog, jetsam), and generates actionable analysis.
 
-**Invoke**: Launch `crash-analyzer` agent or `/axiom:analyze-crash`
+**Invoke**: Launch `crash-analyzer` agent or `$axiom-command-analyze-crash`
 
 ---
 
@@ -232,7 +234,7 @@ This router invokes specialized skills based on the specific issue:
 
 **Why xclog-ref**: Xcode's debug console isn't accessible externally. xclog combines simctl stdout/stderr with `log stream` JSON to capture everything print(), NSLog(), os_log(), and Logger emit — with structured fields (level, subsystem, category) for automated analysis.
 
-**Invoke**: `/axiom:console`
+**Invoke**: `$axiom-command-console`
 
 ---
 
@@ -270,7 +272,7 @@ This router invokes specialized skills based on the specific issue:
 13. App hang/freeze/watchdog? → hang-diagnostics
 14. Need to reproduce crash interactively / inspect runtime state? → lldb
 15. Code signing error (certificate, profile, entitlement, Keychain)? → code-signing / code-signing-diag
-16. Need to see runtime console output (print/os_log)? → xclog-ref or `/axiom:console`
+16. Need to see runtime console output (print/os_log)? → xclog-ref or `$axiom-command-console`
 
 ## Anti-Rationalization
 
@@ -283,7 +285,7 @@ This router invokes specialized skills based on the specific issue:
 | "I'll skip environment checks, it compiles locally" | Environment-first saves 30+ min. Every time. |
 | "I'll read the crash report more carefully instead of reproducing" | Crash reports show WHAT crashed, not WHY. Reproducing in LLDB with breakpoints reveals the actual state. `skills/lldb.md` has the workflow. |
 | "I know my certificate is fine, let me check the code" | Code signing errors are NEVER code bugs. 100% configuration. code-signing diagnoses with CLI in 5 min. |
-| "I can't see what the app is logging without Xcode" | xclog captures print() + os_log from the simulator. Structured JSON output with level, subsystem, category. `/axiom:console`. |
+| "I can't see what the app is logging without Xcode" | xclog captures print() + os_log from the simulator. Structured JSON output with level, subsystem, category. `$axiom-command-console`. |
 
 ## When NOT to Use (Conflict Resolution)
 
@@ -291,9 +293,9 @@ This router invokes specialized skills based on the specific issue:
 
 | Error Type | Correct Router | Why NOT axiom-build |
 |------------|----------------|-------------------|
-| Swift 6 concurrency errors | `/skill axiom-concurrency` | Code error, not environment |
-| SwiftData migration errors | `/skill axiom-data` | Schema issue, not build environment |
-| "Sending 'self' risks data race" | `/skill axiom-concurrency` | Language error, not Xcode issue |
+| Swift 6 concurrency errors | `$axiom-concurrency` | Code error, not environment |
+| SwiftData migration errors | `$axiom-data` | Schema issue, not build environment |
+| "Sending 'self' risks data race" | `$axiom-concurrency` | Language error, not Xcode issue |
 | Type mismatch / compilation errors | Fix the code | These are code bugs |
 
 **axiom-build is for environment mysteries**, not code errors:
@@ -362,13 +364,13 @@ User: "How do I export crash data from App Store Connect?"
 → Invoke: See axiom-shipping (skills/app-store-connect-ref.md)
 
 User: "Analyze this crash log" [pastes .ips content]
-→ Invoke: `crash-analyzer` agent or `/axiom:analyze-crash`
+→ Invoke: `crash-analyzer` agent or `$axiom-command-analyze-crash`
 
 User: "Parse this .ips file: ~/Library/Logs/DiagnosticReports/MyApp.ips"
-→ Invoke: `crash-analyzer` agent or `/axiom:analyze-crash`
+→ Invoke: `crash-analyzer` agent or `$axiom-command-analyze-crash`
 
 User: "Why did my app crash? Here's the report..."
-→ Invoke: `crash-analyzer` agent or `/axiom:analyze-crash`
+→ Invoke: `crash-analyzer` agent or `$axiom-command-analyze-crash`
 
 User: "How do I set up MetricKit to collect crash data?"
 → Invoke: See axiom-performance (`skills/metrickit-ref.md`)
@@ -398,13 +400,13 @@ User: "How do I set breakpoints to catch this crash?"
 → Invoke: `skills/lldb.md`
 
 User: "My build is failing with BUILD FAILED but no error details"
-→ Invoke: `build-fixer` agent or `/axiom:fix-build`
+→ Invoke: `build-fixer` agent or `$axiom-command-fix-build`
 
 User: "Build sometimes succeeds, sometimes fails"
-→ Invoke: `build-fixer` agent or `/axiom:fix-build`
+→ Invoke: `build-fixer` agent or `$axiom-command-fix-build`
 
 User: "How can I speed up my Xcode build times?"
-→ Invoke: `build-optimizer` agent or `/axiom:optimize-build`
+→ Invoke: `build-optimizer` agent or `$axiom-command-optimize-build`
 
 User: "No signing certificate found when I try to build"
 → Invoke: See axiom-security (skills/code-signing-diag.md)
@@ -416,10 +418,10 @@ User: "How do I set up code signing for GitHub Actions?"
 → Invoke: See axiom-security (skills/code-signing.md)
 
 User: "What is my app printing to the console?"
-→ Invoke: `/axiom:console`
+→ Invoke: `$axiom-command-console`
 
 User: "I need to see the simulator console output"
-→ Invoke: `/axiom:console`
+→ Invoke: `$axiom-command-console`
 
 User: "The app fails silently, no error in the UI"
-→ Invoke: `/axiom:console`
+→ Invoke: `$axiom-command-console`

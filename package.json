@@ -1,7 +1,7 @@
 {
   "name": "axiom",
   "version": "27.0.0-beta.18",
-  "description": "Battle-tested Claude Code skills, agents, and tools for modern xOS (iOS, iPadOS, tvOS, watchOS) development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more",
+  "description": "Battle-tested Claude Code and Codex skills, agents, and tools for modern xOS (iOS, iPadOS, tvOS, watchOS) development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more",
   "type": "module",
   "pi": {
     "skills": [
@@ -34,6 +34,7 @@
   },
   "keywords": [
     "claude-code",
+    "codex",
     "ios",
     "xcode",
     "plugins",

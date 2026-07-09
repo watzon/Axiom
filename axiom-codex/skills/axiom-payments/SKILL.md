@@ -1,9 +1,12 @@
 ---
 name: axiom-payments
-description: Use when accepting ANY real-world payment — Apple Pay, Wallet passes, Tap to Pay, Orders in Wallet. NOT in-app purchase / digital content (use axiom-integration). Covers entitlements, certs, signing, App Review payment rules.
+description: >-
+  Use when accepting ANY real-world payment — Apple Pay, Wallet passes, Tap to
+  Pay, Orders in Wallet. NOT in-app purchase / digital content (use
+  axiom-integration). Covers entitlements, certs, signing, App Review payment
+  rules.
 license: MIT
 ---
-
 # Real-World Payments (Apple Pay / Wallet / Tap to Pay)
 
 **You MUST use this skill when accepting ANY real-world payment — physical goods, services, donations, ticketing, loyalty cards, contactless card-present, or post-purchase order tracking. NOT for in-app purchase or digital content.**

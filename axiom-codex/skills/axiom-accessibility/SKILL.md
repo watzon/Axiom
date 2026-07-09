@@ -1,9 +1,11 @@
 ---
 name: axiom-accessibility
-description: Use when fixing or auditing ANY accessibility issue — VoiceOver, Dynamic Type, color contrast, touch targets, WCAG compliance, App Store accessibility review.
+description: >-
+  Use when fixing or auditing ANY accessibility issue — VoiceOver, Dynamic Type,
+  color contrast, touch targets, WCAG compliance, App Store accessibility
+  review.
 license: MIT
 ---
-
 # Accessibility
 
 **You MUST use this skill for ANY accessibility work including VoiceOver, Dynamic Type, color contrast, WCAG compliance, and UX flow auditing.**
@@ -70,11 +72,11 @@ digraph accessibility {
 4. Reading app: VoiceOver stops at paragraphs/pages, Speak Screen halts → `skills/accessibility-diag.md`
 5. UX dead ends, dismiss traps, buried CTAs, missing states → `skills/ux-flow-audit.md`
 6. watchOS-specific accessibility (rotor on Digital Crown, AssistiveTouch, Double Tap) → `skills/watchos-a11y.md`
-7. Want automated accessibility scan? → `accessibility-auditor` agent or `/axiom:audit accessibility`
+7. Want automated accessibility scan? → `accessibility-auditor` agent or `$axiom-command-audit accessibility`
 
 ## Automated Scanning
 
-**Accessibility audit** → Launch `accessibility-auditor` agent or `/axiom:audit accessibility`
+**Accessibility audit** → Launch `accessibility-auditor` agent or `$axiom-command-audit accessibility`
 - VoiceOver labels and hints
 - Dynamic Type violations
 - Color contrast failures

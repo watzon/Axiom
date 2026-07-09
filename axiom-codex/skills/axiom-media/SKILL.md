@@ -1,9 +1,11 @@
 ---
 name: axiom-media
-description: Use when working with camera, photos, audio, haptics, ShazamKit, or Now Playing. Covers AVCaptureSession, PHPicker, PhotosPicker, AVFoundation, Core Haptics, audio recognition, MediaPlayer, CarPlay, MusicKit.
+description: >-
+  Use when working with camera, photos, audio, haptics, ShazamKit, or Now
+  Playing. Covers AVCaptureSession, PHPicker, PhotosPicker, AVFoundation, Core
+  Haptics, audio recognition, MediaPlayer, CarPlay, MusicKit.
 license: MIT
 ---
-
 # Media
 
 **You MUST use this skill for ANY camera, photo, audio, haptic, or media playback work.**

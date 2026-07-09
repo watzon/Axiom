@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Optimize Build"
+  short_description: "Scan Xcode project for build performance optimizations (uses the build-optimizer specialist workflow)"
+policy:
+  allow_implicit_invocation: false

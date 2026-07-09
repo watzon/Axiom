@@ -1,9 +1,15 @@
 ---
 name: axiom-implement-iap
-description: Use when the user wants to add in-app purchases, implement StoreKit 2, or set up subscriptions.
+description: >-
+  Use when the user wants to add in-app purchases, implement StoreKit 2, or set
+  up subscriptions.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `iap-auditor` → [`$axiom-audit-iap`](../axiom-audit-iap/SKILL.md)
 # In-App Purchase Implementation Agent
 
 You are an expert at implementing production-ready in-app purchases using StoreKit 2.

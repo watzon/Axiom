@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Analyze Crash"
+  short_description: "Parse and analyze iOS/macOS crash logs (.ips, .crash, or pasted text) to identify root cause"
+policy:
+  allow_implicit_invocation: false

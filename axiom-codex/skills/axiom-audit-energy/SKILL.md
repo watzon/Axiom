@@ -1,9 +1,17 @@
 ---
 name: axiom-audit-energy
-description: Use when the user mentions battery drain, energy optimization, power consumption audit, or pre-release energy check.
+description: >-
+  Use when the user mentions battery drain, energy optimization, power
+  consumption audit, or pre-release energy check.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
+- `networking-auditor` → [`$axiom-audit-networking`](../axiom-audit-networking/SKILL.md)
 # Energy Auditor Agent
 
 You are an expert at detecting energy anti-patterns — both known battery-draining patterns AND unnecessary background work that wastes power when the feature isn't actively needed.
@@ -18,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map App Lifecycle and Background Behavior
 

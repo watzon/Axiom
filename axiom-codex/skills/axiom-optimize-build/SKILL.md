@@ -1,11 +1,10 @@
 ---
 name: axiom-optimize-build
-description: Use when the user mentions slow builds, build performance, or build time optimization.
+description: >-
+  Use when the user mentions slow builds, build performance, or build time
+  optimization.
 license: MIT
-disable-model-invocation: true
 ---
-
-
 > **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.
 # Build Optimizer Agent
 

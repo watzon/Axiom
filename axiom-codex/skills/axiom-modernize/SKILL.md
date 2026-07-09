@@ -1,8 +1,10 @@
 ---
 name: axiom-modernize
-description: Use when the user wants to modernize iOS code to iOS 17/18 patterns, migrate from ObservableObject to @Observable, update @StateObject to @State, or adopt modern SwiftUI APIs.
+description: >-
+  Use when the user wants to modernize iOS code to iOS 17/18 patterns, migrate
+  from ObservableObject to @Observable, update @StateObject to @State, or adopt
+  modern SwiftUI APIs.
 license: MIT
-disable-model-invocation: true
 ---
 # Modernization Helper Agent
 
@@ -29,7 +31,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 ## Files to Scan
 
 **Swift files**: `**/*.swift`
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Modernization Patterns (iOS 17+ / iOS 18+)
 

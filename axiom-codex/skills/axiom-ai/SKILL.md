@@ -1,9 +1,11 @@
 ---
 name: axiom-ai
-description: Use when implementing ANY Apple Intelligence or on-device AI feature. Covers Foundation Models, @Generable, LanguageModelSession, structured output, Tool protocol, iOS 26 AI integration.
+description: >-
+  Use when implementing ANY Apple Intelligence or on-device AI feature. Covers
+  Foundation Models, @Generable, LanguageModelSession, structured output, Tool
+  protocol, iOS 26 AI integration.
 license: MIT
 ---
-
 # Apple Intelligence & AI
 
 **You MUST use this skill for ANY Apple Intelligence or Foundation Models work.**
@@ -27,8 +29,8 @@ Use this router when:
 | On-device text generation (Apple Intelligence) | **Stay here** → Foundation Models skills |
 | Custom ML model deployment (PyTorch, TensorFlow) — classic Core ML | **See skills/ios-ml.md** (hub) → conversion / compression / training files |
 | Custom **LLM-scale / transformer** model on-device (27-cycle) | **See skills/core-ai.md** → Core AI conversion, runtime, specialization |
-| Computer vision (image analysis, OCR, segmentation) | **/skill axiom-vision** → Vision framework |
-| Cloud API integration (OpenAI, generic HTTP) | **/skill axiom-networking** → URLSession patterns |
+| Computer vision (image analysis, OCR, segmentation) | **$axiom-vision** → Vision framework |
+| Cloud API integration (OpenAI, generic HTTP) | **$axiom-networking** → URLSession patterns |
 | Cloud Claude integration (Anthropic SDK, Messages API, Claude Agent SDK) | **See `claude-api` skill** (external) → includes automated Opus 4.6 → 4.7 migration |
 | Turnkey Apple Intelligence UI — suggested actions for a messaging conversation (`OS27`) | **See skills/suggested-actions.md** → drop-in `SuggestedActionsView`, entitlement-gated |
 | System AI features (Writing Tools, Genmoji) | No custom code needed — these are system-provided |
@@ -48,7 +50,7 @@ When developers say "I need to train / fine-tune / personalize a model," four di
 | **Core ML `MLUpdateTask`** | Your NN-spec model's fully-connected and convolutional layers | Updated `.mlmodelc` saved to disk | Runtime, per-user (on-device personalization) | `skills/coreml-training.md` |
 | **Create ML** | A new Core ML model from scratch / transfer learning | `.mlmodel` | Build-time, on Mac or iOS (per type) | `skills/coreml-training.md` |
 | **MLX LM** (`mlx_lm.lora`) | Open-source LLMs on Apple silicon | `adapters/adapters.safetensors` — NOT loadable by Foundation Models | Build-time; not an iOS distribution path | External — outside Axiom scope; treat as adjacent research tool |
-| **Server LLM fine-tune** | Cloud-hosted model (e.g., vendor fine-tunes) | Cloud artifact, accessed via API | Build-time; runs in cloud | `/skill axiom-networking` for the API integration; the fine-tune workflow is the vendor's domain |
+| **Server LLM fine-tune** | Cloud-hosted model (e.g., vendor fine-tunes) | Cloud artifact, accessed via API | Build-time; runs in cloud | `$axiom-networking` for the API integration; the fine-tune workflow is the vendor's domain |
 
 **Critical distinctions**:
 - MLX LM output (`.safetensors`) cannot be loaded into a `LanguageModelSession`. Different toolchain, different deployment target.
@@ -151,7 +153,7 @@ For the full "which path applies to me?" disambiguation (decision tree, the thre
 - Accuracy drops after OS update (FB18924722)
 - `coremltools.libmilstoragepython` missing on export
 
-**Automated scanning** → Launch `foundation-models-auditor` agent or `/axiom:audit foundation-models`
+**Automated scanning** → Launch `foundation-models-auditor` agent or `$axiom-command-audit foundation-models`
 
 Detects anti-patterns AND architectural gaps:
 - Missing availability checks, main-thread `respond()`, manual JSON parsing, missing specific error catches (guardrail / contextWindow), session created per-tap, no streaming for long output, missing `@Guide` constraints, nested non-`@Generable` types, no fallback UI
@@ -162,8 +164,8 @@ Scores: PRODUCTION-READY / NEEDS HARDENING / FRAGILE
 ## Decision Tree
 
 1. Custom ML model / CoreML? → **skills/ios-ml.md** hub → convert (`coreml-conversion.md`), compress (`coreml-compression.md`), or train/personalize (`coreml-training.md`). LLM-scale / transformer / 27-cycle custom model? → **skills/core-ai.md** (Core AI)
-2. Computer vision / image analysis / OCR? → **/skill axiom-vision**
-3. Cloud AI API integration? → **/skill axiom-networking**
+2. Computer vision / image analysis / OCR? → **$axiom-vision**
+3. Cloud AI API integration? → **$axiom-networking**
 4. Implementing Foundation Models / @Generable / Tool protocol? → foundation-models
 5. Need API reference / code examples? → foundation-models-ref
 6. Debugging AI issues (blocked, slow, guardrails)? → foundation-models-diag

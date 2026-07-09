@@ -1,9 +1,11 @@
 ---
 name: axiom-performance
-description: Use when app feels slow, memory grows, battery drains, or diagnosing ANY performance issue. Covers memory leaks, profiling, Instruments workflows, retain cycles, performance optimization.
+description: >-
+  Use when app feels slow, memory grows, battery drains, or diagnosing ANY
+  performance issue. Covers memory leaks, profiling, Instruments workflows,
+  retain cycles, performance optimization.
 license: MIT
 ---
-
 # Performance
 
 **You MUST use this skill for ANY performance issue including memory leaks, slow execution, battery drain, or profiling.**
@@ -30,7 +32,7 @@ Use this router when:
 - Instruments workflows
 - deinit not called
 
-**Memory leak scan** → Launch `memory-auditor` agent or `/axiom:audit memory` (5-phase semantic audit: maps resource ownership, detects 6 leak patterns, reasons about missing cleanup, correlates compound risks, scores lifecycle health)
+**Memory leak scan** → Launch `memory-auditor` agent or `$axiom-command-audit memory` (5-phase semantic audit: maps resource ownership, detects 6 leak patterns, reasons about missing cleanup, correlates compound risks, scores lifecycle health)
 
 **Memory leaks (Objective-C blocks)** → See skills/objc-block-retain-cycles.md
 - Block retain cycles
@@ -52,12 +54,12 @@ Use this router when:
 - Command-line trace recording
 - Programmatic trace analysis
 
-**Run automated profile** → Use `performance-profiler` agent or `/axiom:profile`
+**Run automated profile** → Use `performance-profiler` agent or `$axiom-command-profile`
 - Records trace via xctrace
 - Exports and analyzes data
 - Reports findings with severity
 
-**Compare two traces / detect regressions** → See skills/trace-comparison.md or `/axiom:compare-traces`
+**Compare two traces / detect regressions** → See skills/trace-comparison.md or `$axiom-command-compare-traces`
 - Did this change slow down a hot path? Function-level CPU-share deltas
 - CI gating with `xcprof compare --fail-on-regression` (non-zero exit)
 - Regressions vs improvements, severity ranking, exit-code semantics
@@ -109,7 +111,7 @@ Use this router when:
 - BGContinuedProcessingTask (iOS 26)
 - MetricKit setup
 
-**Energy scan** → Launch `energy-auditor` agent or `/axiom:audit energy` (8 anti-patterns: timer abuse, polling, continuous location, animation leaks, background mode misuse, network inefficiency, GPU waste, disk I/O)
+**Energy scan** → Launch `energy-auditor` agent or `$axiom-command-audit energy` (8 anti-patterns: timer abuse, polling, continuous location, animation leaks, background mode misuse, network inefficiency, GPU waste, disk I/O)
 
 ### Timer Safety
 
@@ -131,7 +133,7 @@ Use this router when:
 - ARC overhead, generic specialization
 - Collection performance
 
-**Swift performance scan** → Launch `swift-performance-analyzer` agent or `/axiom:audit swift-performance` (unnecessary copies, ARC overhead, unspecialized generics, collection inefficiencies, actor isolation costs, memory layout)
+**Swift performance scan** → Launch `swift-performance-analyzer` agent or `$axiom-command-audit swift-performance` (unnecessary copies, ARC overhead, unspecialized generics, collection inefficiencies, actor isolation costs, memory layout)
 
 **Modern Swift idioms** → See axiom-swift (skills/swift-modern.md)
 - Outdated API patterns (Date(), CGFloat, DateFormatter)
@@ -150,7 +152,7 @@ Use this router when:
 
 ### Runtime Console Capture
 
-**Capture simulator console output** → `/axiom:console`
+**Capture simulator console output** → `$axiom-command-console`
 - Capture print(), os_log(), Logger output from simulator
 - Structured JSON with level, subsystem, category
 - Bounded collection with `--timeout` and `--max-lines`
@@ -204,8 +206,8 @@ Use this router when:
 23. Need timer API syntax/lifecycle? → timer-patterns-ref
 24. Code review for outdated Swift patterns? → swift-modern
 25. Claude generating legacy APIs (DateFormatter, CGFloat, DispatchQueue)? → swift-modern
-26. Need to see runtime console output before profiling? → axiom-tools (skills/xclog-ref.md) or `/axiom:console`
-27. Have an `.ips`, MetricKit, or legacy `.crash` text file to symbolicate/triage? → axiom-tools (skills/xcsym-ref.md) or `/axiom:analyze-crash`
+26. Need to see runtime console output before profiling? → axiom-tools (skills/xclog-ref.md) or `$axiom-command-console`
+27. Have an `.ips`, MetricKit, or legacy `.crash` text file to symbolicate/triage? → axiom-tools (skills/xcsym-ref.md) or `$axiom-command-analyze-crash`
 
 ## Anti-Rationalization
 
@@ -223,8 +225,8 @@ Use this router when:
 | "Resume from the app switcher is slow too" | Resume isn't a launch — never measure it as one. app-launch distinguishes cold/warm/hot/notification and how to reproduce each. |
 | "UI locks up when network requests finish — that's slow" | Multiple callbacks completing at once = main thread contention = concurrency issue. Cross-route to axiom-concurrency. |
 | "I'll just add print statements to debug this" | Print-debug cycles cost 3-5 min each (build + run + reproduce). An LLDB breakpoint costs 30 seconds. axiom-build (skills/lldb.md) has the commands. |
-| "I can't see what the app is logging" | xclog captures print() + os_log from the simulator with structured JSON. `/axiom:console`. |
-| "I'll hand-parse this .ips JSON to see the top frame" | xcsym parses, discovers dSYMs, symbolicates, and categorizes in one call — structured JSON with pattern_tag. `/axiom:analyze-crash`. |
+| "I can't see what the app is logging" | xclog captures print() + os_log from the simulator with structured JSON. `$axiom-command-console`. |
+| "I'll hand-parse this .ips JSON to see the top frame" | xcsym parses, discovers dSYMs, symbolicates, and categorizes in one call — structured JSON with pattern_tag. `$axiom-command-analyze-crash`. |
 | "I'll just use Timer.scheduledTimer, it's simpler" | Timer stops during scrolling (`.default` mode), retains its target (leak). timer-patterns has the decision tree. |
 | "DispatchSourceTimer crashed but it's intermittent, let's ship" | DispatchSourceTimer has 4 crash patterns that are ALL deterministic. timer-patterns diagnoses which one. |
 | "Claude already knows modern Swift" | Claude defaults to pre-5.5 patterns (Date(), CGFloat, filter().count). swift-modern has the correction table. |
@@ -275,7 +277,7 @@ User: "What's the best way to implement location tracking efficiently?"
 → See skills/energy-ref.md
 
 User: "Profile my app's CPU usage"
-→ Use: `performance-profiler` agent (or `/axiom:profile`)
+→ Use: `performance-profiler` agent (or `$axiom-command-profile`)
 
 User: "How do I run xctrace from the command line?"
 → See skills/xctrace-ref.md
@@ -293,7 +295,7 @@ User: "Main thread is blocked, how do I diagnose?"
 → See skills/hang-diagnostics.md
 
 User: "Triage my Sentry hangs" / "Which ANR reports are real blocks?"
-→ See `axiom-shipping (skills/production-triage.md)` + `triage-analyzer` agent (or `/axiom:triage sentry`)
+→ See `axiom-shipping (skills/production-triage.md)` + `triage-analyzer` agent (or `$axiom-command-triage sentry`)
 
 User: "My app takes 3 seconds to launch"
 → See skills/app-launch.md
@@ -353,7 +355,7 @@ User: "App freezes for a few seconds on first launch then works fine"
 → See skills/hang-diagnostics.md
 
 User: "UI locks up when multiple API calls return at the same time"
-→ Cross-route: `/skill axiom-concurrency` (callback contention)
+→ Cross-route: `$axiom-concurrency` (callback contention)
 
 User: "My timer stops when the user scrolls"
 → Read: `axiom-integration` (skills/timer-patterns.md)
@@ -374,7 +376,7 @@ User: "Is there a more modern way to do this?"
 → Invoke: See axiom-swift (skills/swift-modern.md)
 
 User: "What is the app logging? I need to see console output"
-→ Invoke: `/axiom:console`
+→ Invoke: `$axiom-command-console`
 
 User: "Capture the simulator logs while I reproduce this bug"
-→ Invoke: `/axiom:console`
+→ Invoke: `$axiom-command-console`

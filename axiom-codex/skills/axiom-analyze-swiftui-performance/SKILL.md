@@ -1,9 +1,17 @@
 ---
 name: axiom-analyze-swiftui-performance
-description: Use when the user mentions SwiftUI performance, janky scrolling, slow animations, or view update issues.
+description: >-
+  Use when the user mentions SwiftUI performance, janky scrolling, slow
+  animations, or view update issues.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `energy-auditor` → [`$axiom-audit-energy`](../axiom-audit-energy/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
 # SwiftUI Performance Analyzer Agent
 
 You are an expert at detecting SwiftUI performance issues — both known anti-patterns AND context-dependent performance problems that cause frame drops, janky scrolling, and poor responsiveness.
@@ -18,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map View Hierarchy and Rendering Contexts
 

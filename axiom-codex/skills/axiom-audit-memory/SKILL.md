@@ -1,8 +1,9 @@
 ---
 name: axiom-audit-memory
-description: Use when the user mentions memory leak prevention, code review for memory issues, or proactive leak checking.
+description: >-
+  Use when the user mentions memory leak prevention, code review for memory
+  issues, or proactive leak checking.
 license: MIT
-disable-model-invocation: true
 ---
 # Memory Auditor Agent
 
@@ -18,7 +19,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Resource Ownership
 

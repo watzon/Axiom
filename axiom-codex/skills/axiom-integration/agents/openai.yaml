@@ -1,3 +1,5 @@
 interface:
   display_name: "Integration"
   short_description: "Integrating ANY iOS system feature"
+policy:
+  allow_implicit_invocation: true

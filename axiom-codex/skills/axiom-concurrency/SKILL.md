@@ -1,9 +1,11 @@
 ---
 name: axiom-concurrency
-description: Use when writing ANY async code, actors, threads, or seeing ANY concurrency error. Covers Swift 6 concurrency, @MainActor, Sendable, data races, async/await patterns.
+description: >-
+  Use when writing ANY async code, actors, threads, or seeing ANY concurrency
+  error. Covers Swift 6 concurrency, @MainActor, Sendable, data races,
+  async/await patterns.
 license: MIT
 ---
-
 # Concurrency
 
 **You MUST use this skill for ANY concurrency, async/await, threading, or Swift 6 concurrency work.**
@@ -118,7 +120,7 @@ digraph concurrency {
 
 ## Automated Scanning
 
-**Concurrency audit** → Launch `concurrency-auditor` agent or `/axiom:audit concurrency` (5-phase semantic audit: maps isolation architecture, detects 8 anti-patterns, reasons about missing concurrency patterns, correlates compound risks, scores Swift 6.4 readiness)
+**Concurrency audit** → Launch `concurrency-auditor` agent or `$axiom-command-audit concurrency` (5-phase semantic audit: maps isolation architecture, detects 8 anti-patterns, reasons about missing concurrency patterns, correlates compound risks, scores Swift 6.4 readiness)
 
 ## Anti-Rationalization
 

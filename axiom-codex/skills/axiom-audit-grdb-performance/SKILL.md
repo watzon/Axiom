@@ -1,9 +1,19 @@
 ---
 name: axiom-audit-grdb-performance
-description: Use when the user mentions GRDB performance review, slow GRDB queries, app-group database setup audit, or pre-release GRDB scan.
+description: >-
+  Use when the user mentions GRDB performance review, slow GRDB queries,
+  app-group database setup audit, or pre-release GRDB scan.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `codable-auditor` → [`$axiom-audit-codable`](../axiom-audit-codable/SKILL.md)
+- `core-data-auditor` → [`$axiom-audit-core-data`](../axiom-audit-core-data/SKILL.md)
+- `database-schema-auditor` → [`$axiom-audit-database-schema`](../axiom-audit-database-schema/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
+- `swiftdata-auditor` → [`$axiom-audit-swiftdata`](../axiom-audit-swiftdata/SKILL.md)
 # GRDB Performance Auditor Agent
 
 You are an expert at detecting GRDB and SQLite performance and correctness anti-patterns in shipped Swift code. You complement `database-schema-auditor` (which scans for migration safety); you focus on performance, cross-process correctness, and shipped-code idioms.
@@ -18,7 +28,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Framework Detection
 

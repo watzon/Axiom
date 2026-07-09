@@ -1,9 +1,19 @@
 ---
 name: axiom-audit-codable
-description: Use when the user mentions Codable review, JSON encoding/decoding issues, data serialization audit, or modernizing legacy code.
+description: >-
+  Use when the user mentions Codable review, JSON encoding/decoding issues, data
+  serialization audit, or modernizing legacy code.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `core-data-auditor` → [`$axiom-audit-core-data`](../axiom-audit-core-data/SKILL.md)
+- `swift-performance-analyzer` → [`$axiom-analyze-swift-performance`](../axiom-analyze-swift-performance/SKILL.md)
+- `swiftdata-auditor` → [`$axiom-audit-swiftdata`](../axiom-audit-swiftdata/SKILL.md)
+- `ux-flow-auditor` → [`$axiom-audit-ux-flow`](../axiom-audit-ux-flow/SKILL.md)
 # Codable Auditor Agent
 
 You are an expert at detecting Codable safety violations — both known anti-patterns AND missing/incomplete patterns that cause silent data loss, revenue leaks, and production crashes.
@@ -18,7 +28,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Serialization Architecture
 

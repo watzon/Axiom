@@ -1,9 +1,11 @@
 ---
 name: axiom-location
-description: Use when implementing location services, maps, geofencing, or debugging location/MapKit issues. Covers Core Location, CLMonitor, MapKit, annotations, directions.
+description: >-
+  Use when implementing location services, maps, geofencing, or debugging
+  location/MapKit issues. Covers Core Location, CLMonitor, MapKit, annotations,
+  directions.
 license: MIT
 ---
-
 # Location & Maps
 
 **You MUST use this skill for ANY location services, mapping, geofencing, or Core Location / MapKit work.**

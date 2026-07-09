@@ -1,3 +1,5 @@
 interface:
   display_name: "Watchos"
   short_description: "Building ANY watchOS app"
+policy:
+  allow_implicit_invocation: true
