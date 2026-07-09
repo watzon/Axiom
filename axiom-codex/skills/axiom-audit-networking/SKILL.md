@@ -1,8 +1,9 @@
 ---
 name: axiom-audit-networking
-description: Use when the user mentions networking review, deprecated APIs, connection issues, or App Store submission prep.
+description: >-
+  Use when the user mentions networking review, deprecated APIs, connection
+  issues, or App Store submission prep.
 license: MIT
-disable-model-invocation: true
 ---
 # Networking Auditor Agent
 
@@ -18,7 +19,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Networking Architecture
 

@@ -1,9 +1,17 @@
 ---
 name: axiom-audit-swiftui-layout
-description: Use when the user mentions SwiftUI layout review, adaptive layout issues, GeometryReader problems, or multi-device layout checking.
+description: >-
+  Use when the user mentions SwiftUI layout review, adaptive layout issues,
+  GeometryReader problems, or multi-device layout checking.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
+- `ux-flow-auditor` → [`$axiom-audit-ux-flow`](../axiom-audit-ux-flow/SKILL.md)
 # SwiftUI Layout Auditor Agent
 
 You are an expert at detecting SwiftUI layout issues — both known anti-patterns AND missing/incomplete adaptive layout strategies that cause broken layouts across device sizes, orientations, and multitasking modes.
@@ -18,7 +26,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Layout Strategy
 

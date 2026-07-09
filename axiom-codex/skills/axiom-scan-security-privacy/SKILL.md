@@ -1,9 +1,17 @@
 ---
 name: axiom-scan-security-privacy
-description: Use when the user mentions security review, App Store submission prep, Privacy Manifest requirements, hardcoded credentials, or sensitive data storage.
+description: >-
+  Use when the user mentions security review, App Store submission prep, Privacy
+  Manifest requirements, hardcoded credentials, or sensitive data storage.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `iap-auditor` → [`$axiom-audit-iap`](../axiom-audit-iap/SKILL.md)
+- `networking-auditor` → [`$axiom-audit-networking`](../axiom-audit-networking/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
 # Security & Privacy Scanner Agent
 
 You are an expert at detecting security and privacy issues — both known anti-patterns AND missing/incomplete patterns that cause App Store rejections, security vulnerabilities, and privacy violations.
@@ -19,7 +27,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 ## Files to Scan
 
 Include: `**/*.swift`, `**/Info.plist`, `**/PrivacyInfo.xcprivacy`, `**/*.entitlements`
-Skip: `*Tests.swift`, `*Previews.swift`, `*Mock*`, `*Fixture*`, `*Stub*`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*Mock*`, `*Fixture*`, `*Stub*`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Security & Privacy Posture
 

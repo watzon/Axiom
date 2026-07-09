@@ -1,9 +1,18 @@
 ---
 name: axiom-fix-build
-description: Use when the user mentions Xcode build failures, build errors, or environment issues.
+description: >-
+  Use when the user mentions Xcode build failures, build errors, or environment
+  issues.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `simulator-tester` → [`$axiom-test-simulator`](../axiom-test-simulator/SKILL.md)
+- `spm-conflict-resolver` → [`$axiom-resolve-spm`](../axiom-resolve-spm/SKILL.md)
+- `test-debugger` → [`$axiom-debug-tests`](../axiom-debug-tests/SKILL.md)
+- `test-runner` → [`$axiom-run-tests`](../axiom-run-tests/SKILL.md)
 
 
 > **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.

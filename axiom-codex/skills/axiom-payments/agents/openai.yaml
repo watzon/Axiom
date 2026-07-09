@@ -1,3 +1,5 @@
 interface:
   display_name: "Payments"
   short_description: "Accepting ANY real-world payment"
+policy:
+  allow_implicit_invocation: true

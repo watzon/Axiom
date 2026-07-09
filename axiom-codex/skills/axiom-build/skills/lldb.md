@@ -312,7 +312,7 @@ For `@Observable` models:
 (lldb) expr Self._printChanges()
 ```
 
-For the full observation diagnostic tree → `/skill axiom-swiftui` (debugging reference)
+For the full observation diagnostic tree → `$axiom-swiftui` (debugging reference)
 
 ### Inspecting Actors
 
@@ -508,7 +508,7 @@ When debugging task groups, break inside the group closure and inspect:
 
 Each child task runs on its own thread. Use `bt all` to see them.
 
-**Cross-reference:** For Swift concurrency patterns and fix strategies → `/skill axiom-concurrency`. For profiling async performance → `/skill axiom-concurrency`
+**Cross-reference:** For Swift concurrency patterns and fix strategies → `$axiom-concurrency`. For profiling async performance → `$axiom-concurrency`
 
 ---
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Console"
+  short_description: "Capture iOS simulator console output (print + os_log) with xclog"
+policy:
+  allow_implicit_invocation: false

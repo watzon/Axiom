@@ -1,9 +1,17 @@
 ---
 name: axiom-run-tests
-description: Use when the user wants to run XCUITests, parse test results, view test failures, or export test attachments.
+description: >-
+  Use when the user wants to run XCUITests, parse test results, view test
+  failures, or export test attachments.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `build-fixer` → [`$axiom-fix-build`](../axiom-fix-build/SKILL.md)
+- `simulator-tester` → [`$axiom-test-simulator`](../axiom-test-simulator/SKILL.md)
+- `test-debugger` → [`$axiom-debug-tests`](../axiom-debug-tests/SKILL.md)
 
 
 > **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.

@@ -1315,7 +1315,7 @@ After making fixes:
 
 ```bash
 # Quick scan for new issues
-/axiom:audit accessibility
+$axiom-command-audit accessibility
 ```
 
 ## Resources

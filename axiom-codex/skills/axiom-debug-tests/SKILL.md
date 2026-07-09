@@ -1,9 +1,17 @@
 ---
 name: axiom-debug-tests
-description: Use this agent for closed-loop test debugging - automatically analyzes test failures, suggests fixes, and re-runs tests until passing.
+description: >-
+  Use this agent for closed-loop test debugging - automatically analyzes test
+  failures, suggests fixes, and re-runs tests until passing.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `build-fixer` → [`$axiom-fix-build`](../axiom-fix-build/SKILL.md)
+- `simulator-tester` → [`$axiom-test-simulator`](../axiom-test-simulator/SKILL.md)
+- `test-runner` → [`$axiom-run-tests`](../axiom-run-tests/SKILL.md)
 
 
 > **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.

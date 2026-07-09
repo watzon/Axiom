@@ -4,7 +4,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { CODEX_EXCLUDED_SUITES, isEmittableAgent } from './codex-exclude.js';
-import { translateHooksToCodex, shouldCopyHookScript } from './codex-hooks.js';
+import {
+  rewriteHookScriptForCodex,
+  translateHooksToCodex,
+  shouldCopyHookScript,
+} from './codex-hooks.js';
+import {
+  agentDescriptionToSkillDescription,
+  commandToSkillName,
+  referencedAgentSkills,
+  rewriteCodexContent,
+  sanitizeCodexFrontmatter,
+} from './codex-transform.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const root = path.dirname(path.dirname(__filename));
@@ -14,9 +25,8 @@ const OUTPUT_DIR = path.join(root, 'axiom-codex');
 const OUTPUT_SKILLS = path.join(OUTPUT_DIR, 'skills');
 const OUTPUT_MANIFEST = path.join(OUTPUT_DIR, '.codex-plugin');
 
-// Suites withheld from the Codex variant — the curated list + rationale live in
-// scripts/codex-exclude.js, the single source of truth shared with the pre-deploy
-// fidelity gate so the two can't drift (axiom-altb).
+// Kept as a shared extension point for parity checks. The current list is empty:
+// Codex ships every source router and rewrites provider-specific semantics.
 const EXCLUDE_SKILLS = new Set(CODEX_EXCLUDED_SUITES);
 
 // Read version from Claude Code manifest
@@ -77,6 +87,53 @@ function toShortDescription(description: string): string {
   return short.charAt(0).toUpperCase() + short.slice(1);
 }
 
+function writeOpenAiYaml(
+  destDir: string,
+  skillName: string,
+  description: string,
+  allowImplicitInvocation: boolean,
+): void {
+  const agentsDir = path.join(destDir, 'agents');
+  fs.mkdirSync(agentsDir, { recursive: true });
+  const yaml = [
+    'interface:',
+    `  display_name: "${toDisplayName(skillName)}"`,
+    `  short_description: "${toShortDescription(description)}"`,
+    'policy:',
+    `  allow_implicit_invocation: ${allowImplicitInvocation}`,
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(agentsDir, 'openai.yaml'), yaml);
+}
+
+function writeSkillMarkdown(
+  destDir: string,
+  body: string,
+  frontmatter: Record<string, unknown>,
+): void {
+  const rendered = matter.stringify(`${body.trim()}\n`, frontmatter);
+  fs.writeFileSync(path.join(destDir, 'SKILL.md'), rendered);
+}
+
+function copySupportTree(
+  sourceDir: string,
+  destDir: string,
+  transformMarkdown: (content: string) => string,
+): void {
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+    const source = path.join(sourceDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      copySupportTree(source, dest, transformMarkdown);
+    } else if (entry.name.endsWith('.md')) {
+      fs.writeFileSync(dest, transformMarkdown(fs.readFileSync(source, 'utf8')));
+    } else {
+      fs.copyFileSync(source, dest);
+    }
+  }
+}
+
 // Recursively find all SKILL.md files (supports nested skills like axiom-ios-ml/coreml/)
 interface SkillEntry {
   name: string;       // from frontmatter or directory name
@@ -109,33 +166,49 @@ function findSkillEntries(dir: string): SkillEntry[] {
 // Copy skills and generate openai.yaml
 const skillEntries = findSkillEntries(SOURCE_SKILLS);
 
+// Map Claude's nested skill names to their Codex router. Codex discovers only
+// the top-level generated skills, so `/skill axiom:<child>` references must be
+// rewritten to the owning router + child reference file.
+const childToRouter = new Map<string, string>();
+for (const skill of skillEntries) {
+  const refsDir = path.join(path.dirname(skill.sourcePath), 'skills');
+  if (!fs.existsSync(refsDir)) continue;
+  for (const entry of fs.readdirSync(refsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const child = entry.name.replace(/\.md$/, '');
+    const previous = childToRouter.get(child);
+    if (previous && previous !== skill.name) {
+      throw new Error(`Codex child skill collision: ${child} belongs to ${previous} and ${skill.name}`);
+    }
+    childToRouter.set(child, skill.name);
+  }
+}
+
 let copied = 0;
 for (const skill of skillEntries) {
   const destDir = path.join(OUTPUT_SKILLS, skill.name);
   fs.mkdirSync(destDir, { recursive: true });
-  fs.copyFileSync(skill.sourcePath, path.join(destDir, 'SKILL.md'));
+  const parsed = matter(skill.content);
+  const sanitized = sanitizeCodexFrontmatter(parsed.data, skill.name);
+  const rewrittenBody = rewriteCodexContent(parsed.content, {
+    currentRouter: skill.name,
+    childToRouter,
+  });
+  writeSkillMarkdown(destDir, rewrittenBody, sanitized);
 
   // Copy skills/ directory if it exists (skill suites)
   const refsDir = path.join(path.dirname(skill.sourcePath), 'skills');
   if (fs.existsSync(refsDir)) {
     const destRefs = path.join(destDir, 'skills');
-    fs.mkdirSync(destRefs, { recursive: true });
-    for (const ref of fs.readdirSync(refsDir)) {
-      fs.copyFileSync(path.join(refsDir, ref), path.join(destRefs, ref));
-    }
+    copySupportTree(refsDir, destRefs, (content) => rewriteCodexContent(content, {
+      currentRouter: skill.name,
+      childToRouter,
+    }));
   }
 
   // Generate agents/openai.yaml from frontmatter
   if (skill.frontmatter.name && skill.frontmatter.description) {
-    const agentsDir = path.join(destDir, 'agents');
-    fs.mkdirSync(agentsDir, { recursive: true });
-    const yaml = [
-      'interface:',
-      `  display_name: "${toDisplayName(skill.name)}"`,
-      `  short_description: "${toShortDescription(skill.frontmatter.description)}"`,
-      '',
-    ].join('\n');
-    fs.writeFileSync(path.join(agentsDir, 'openai.yaml'), yaml);
+    writeOpenAiYaml(destDir, skill.name, skill.frontmatter.description, true);
   } else {
     console.warn(`  warn: skipped openai.yaml for ${skill.name} (missing name or description in frontmatter)`);
   }
@@ -169,7 +242,7 @@ const pluginManifest = {
     longDescription: 'Axiom gives AI coding assistants deep iOS development expertise — preventing data loss from bad migrations, catching memory leaks, diagnosing build failures, and guiding Swift concurrency, SwiftUI, networking, accessibility, and more.',
     developerName: 'Charles Wiltgen',
     category: 'Development',
-    capabilities: ['Read'],
+    capabilities: ['Read', 'Write'],
     websiteURL: 'https://charleswiltgen.github.io/Axiom/',
     privacyPolicyURL: 'https://charleswiltgen.github.io/Axiom/privacy',
     termsOfServiceURL: 'https://charleswiltgen.github.io/Axiom/terms',
@@ -205,6 +278,25 @@ fs.writeFileSync(
   JSON.stringify(mcpFile, null, 2) + '\n'
 );
 
+// Codex's plugin loader does not add a Claude-style `bin/` directory to PATH,
+// but Axiom's SessionStart hook publishes the absolute installed paths. Ship the
+// same binaries so CLI-backed workflows (including xcui, which has no MCP wrapper)
+// remain available in the native Codex plugin.
+const SOURCE_BIN = path.join(root, '.claude-plugin/plugins/axiom/bin');
+const OUTPUT_BIN = path.join(OUTPUT_DIR, 'bin');
+let binariesCopied = 0;
+if (fs.existsSync(SOURCE_BIN)) {
+  fs.mkdirSync(OUTPUT_BIN, { recursive: true });
+  for (const file of fs.readdirSync(SOURCE_BIN)) {
+    const source = path.join(SOURCE_BIN, file);
+    if (!fs.statSync(source).isFile()) continue;
+    const dest = path.join(OUTPUT_BIN, file);
+    fs.copyFileSync(source, dest);
+    fs.chmodSync(dest, 0o755);
+    binariesCopied++;
+  }
+}
+
 // --- Generate hooks/ — port the Claude Code lifecycle hooks to Codex (bd axiom-25ll) ---
 // Codex plugins auto-discover hooks at the plugin-root hooks/hooks.json. translateHooksToCodex
 // rewrites ${CLAUDE_PLUGIN_ROOT} -> ${PLUGIN_ROOT}, drops groups Codex can't fire ("Read"),
@@ -225,11 +317,10 @@ let hookScriptsCopied = 0;
 for (const file of fs.readdirSync(SOURCE_HOOKS)) {
   if (!shouldCopyHookScript(file)) continue;
   const dest = path.join(OUTPUT_HOOKS, file);
-  fs.copyFileSync(path.join(SOURCE_HOOKS, file), dest);
-  // session-start.sh is invoked directly under Codex's `sh -lc`, so it needs the
-  // execute bit (copyFileSync does not guarantee mode preservation). The .py hooks are
-  // invoked via `python3 "..."`, so they don't.
-  if (file.endsWith('.sh')) fs.chmodSync(dest, 0o755);
+  const source = path.join(SOURCE_HOOKS, file);
+  const sourceContent = fs.readFileSync(source, 'utf8');
+  fs.writeFileSync(dest, rewriteHookScriptForCodex(sourceContent));
+  fs.chmodSync(dest, fs.statSync(source).mode & 0o777);
   hookScriptsCopied++;
 }
 
@@ -269,21 +360,14 @@ function agentToSkillName(agentName: string): string {
   return `axiom-${agentName}`;
 }
 
-// Extract first sentence of agent description for skill description
-function agentDescriptionToSkillDescription(desc: string): string {
-  // Strip example blocks and "Explicit command" lines
-  let clean = desc
-    .replace(/<example>[\s\S]*?<\/example>/g, '')
-    .replace(/Explicit command:.*$/gm, '')
-    .trim();
-  // Take first sentence or up to first period
-  const firstSentence = clean.match(/^[^.]+\./)?.[0] || clean.split('\n')[0];
-  let result = firstSentence.trim();
-  // Convert from "Use this agent when..." to "Use when..."
-  result = result.replace(/^Use this agent when/i, 'Use when');
-  if (result.length > 250) result = result.slice(0, 247) + '...';
-  return result;
-}
+const agentToSkill = new Map(
+  fs.readdirSync(SOURCE_AGENTS)
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => {
+      const agentName = file.replace(/\.md$/, '');
+      return [agentName, agentToSkillName(agentName)] as const;
+    }),
+);
 
 const agentFiles = fs.readdirSync(SOURCE_AGENTS)
   .filter(f => f.endsWith('.md'));
@@ -309,38 +393,90 @@ for (const file of agentFiles) {
     ? '\n\n> **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.\n'
     : '';
 
-  // Build SKILL.md with disable-model-invocation (user-invoked only)
-  const skillContent = [
-    '---',
-    `name: ${skillName}`,
-    `description: ${description}`,
-    'license: MIT',
-    'disable-model-invocation: true',
-    '---',
-    bashNote + body.trim(),
-    '',
-  ].join('\n');
-
+  const references = referencedAgentSkills(body, agentToSkill)
+    .filter(({ skillName: target }) => target !== skillName);
+  const dispatch = references.length > 0
+    ? [
+        '## Converted agent dispatch',
+        '',
+        'Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.',
+        '',
+        ...references.map(({ agentName: referencedAgent, skillName: target }) =>
+          `- \`${referencedAgent}\` → [\`$${target}\`](../${target}/SKILL.md)`),
+        '',
+      ].join('\n')
+    : '';
   const destDir = path.join(OUTPUT_SKILLS, skillName);
   fs.mkdirSync(destDir, { recursive: true });
-  fs.writeFileSync(path.join(destDir, 'SKILL.md'), skillContent);
+  const rewrittenBody = rewriteCodexContent(`${dispatch}${bashNote}${body.trim()}`, { childToRouter });
+  writeSkillMarkdown(destDir, rewrittenBody, {
+    name: skillName,
+    description,
+    license: 'MIT',
+  });
 
-  // Generate openai.yaml for the skill too
-  const displayName = toDisplayName(skillName);
-  const shortDesc = toShortDescription(description);
-  const yaml = [
-    'interface:',
-    `  display_name: "${displayName}"`,
-    `  short_description: "${shortDesc}"`,
-    '',
-  ].join('\n');
-  const agentsDir = path.join(destDir, 'agents');
-  fs.mkdirSync(agentsDir, { recursive: true });
-  fs.writeFileSync(path.join(agentsDir, 'openai.yaml'), yaml);
+  // Claude's disable-model-invocation semantics map to Codex's invocation
+  // policy in agents/openai.yaml, not SKILL.md frontmatter.
+  writeOpenAiYaml(destDir, skillName, description, false);
 
   agentsCopied++;
 }
 
+// --- Convert Claude slash commands to explicit Codex skills ---
+// Codex plugins do not have a separate `commands/` component. A collision-free
+// `axiom-command-*` namespace preserves every command workflow without replacing
+// the converted specialist-agent skills above.
+const SOURCE_COMMANDS = path.join(root, '.claude-plugin/plugins/axiom/commands');
+const commandFiles = fs.readdirSync(SOURCE_COMMANDS)
+  .filter((file) => file.endsWith('.md'))
+  .sort();
+
+let commandsCopied = 0;
+for (const file of commandFiles) {
+  const commandName = file.replace(/\.md$/, '');
+  const skillName = commandToSkillName(commandName);
+  const source = fs.readFileSync(path.join(SOURCE_COMMANDS, file), 'utf8');
+  const parsed = matter(source);
+  const description = typeof parsed.data.description === 'string'
+    ? parsed.data.description
+        .replace(/\(launches ([^)]+) agent\)/gi, '(uses the $1 specialist workflow)')
+        .replace(/ using the ([a-z0-9-]+) agent$/i, ' using the $1 specialist workflow')
+    : `Run Axiom's ${commandName} workflow.`;
+  const references = referencedAgentSkills(parsed.content, agentToSkill);
+  const dispatch = references.length > 0
+    ? [
+        '',
+        '## Converted agent dispatch',
+        '',
+        'Axiom custom agents are sibling Codex skills. When the workflow says to launch one, read and follow the linked skill in the current session. Use Codex subagents only when parallelism materially helps.',
+        '',
+        ...references.map(({ agentName, skillName: target }) =>
+          `- \`${agentName}\` → [\`$${target}\`](../${target}/SKILL.md)`),
+        '',
+      ].join('\n')
+    : '';
+  const invocation = [
+    '## Codex invocation',
+    '',
+    `This preserves Axiom's \`${commandName}\` command workflow for Codex. Invoke it as \`$${skillName}\`. Treat any text after the skill mention as this workflow's command arguments.`,
+    dispatch,
+    '',
+  ].join('\n');
+  const rewrittenBody = rewriteCodexContent(parsed.content, {
+    childToRouter,
+    commandArguments: true,
+  });
+  const destDir = path.join(OUTPUT_SKILLS, skillName);
+  fs.mkdirSync(destDir, { recursive: true });
+  writeSkillMarkdown(destDir, `${invocation}\n${rewrittenBody}`, {
+    name: skillName,
+    description,
+    license: 'MIT',
+  });
+  writeOpenAiYaml(destDir, skillName, description, false);
+  commandsCopied++;
+}
+
 // Summary
 const skipped = EXCLUDE_SKILLS.size;
-console.log(`axiom-codex built: ${copied} skills (${skipped} routers excluded) + ${agentsCopied} agent-skills + ${hookScriptsCopied} hook scripts, v${version}`);
+console.log(`axiom-codex built: ${copied} router skills (${skipped} excluded) + ${agentsCopied} agent-skills + ${commandsCopied} command-skills + ${hookScriptsCopied} hook scripts + ${binariesCopied} binaries, v${version}`);

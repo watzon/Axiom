@@ -1,9 +1,11 @@
 ---
 name: axiom-health
-description: Use when working with HealthKit, WorkoutKit, health data, workouts, or fitness features on iOS or watchOS. Covers permissions, queries, background delivery, custom workouts, multidevice coordination.
+description: >-
+  Use when working with HealthKit, WorkoutKit, health data, workouts, or fitness
+  features on iOS or watchOS. Covers permissions, queries, background delivery,
+  custom workouts, multidevice coordination.
 license: MIT
 ---
-
 # HealthKit and WorkoutKit
 
 **You MUST use this skill for ANY HealthKit or WorkoutKit development including authorization, data queries, background delivery, workout sessions, planned workouts, wellbeing APIs (State of Mind), Medications, and Health Records.**

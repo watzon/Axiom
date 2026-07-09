@@ -144,12 +144,12 @@ xcrun simctl io booted screenshot /tmp/verify-build-$(date +%s).png
 
 **Quick screenshot**:
 ```bash
-/axiom:screenshot
+$axiom-command-screenshot
 ```
 
 **Full simulator testing** (with navigation, state setup):
 ```bash
-/axiom:test-simulator
+$axiom-command-test-simulator
 ```
 
 ### When to Use Simulator Verification

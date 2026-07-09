@@ -1,9 +1,11 @@
 ---
 name: axiom-networking
-description: Use when implementing or debugging ANY network connection, API call, or socket. Covers URLSession, Network.framework, NetworkConnection, connection diagnostics.
+description: >-
+  Use when implementing or debugging ANY network connection, API call, or
+  socket. Covers URLSession, Network.framework, NetworkConnection, connection
+  diagnostics.
 license: MIT
 ---
-
 # Networking
 
 **You MUST use this skill for ANY networking work including HTTP requests, WebSockets, TCP connections, or network debugging.**
@@ -54,7 +56,7 @@ digraph networking {
 5. Connection issues / debugging? → `skills/networking-diag.md`
 6. Typed RPC / streaming against a service you control? → gRPC Swift (`skills/networking-discipline.md`)
 7. ATS / HTTP / App Store rejection for networking? → `skills/networking-diag.md` + networking-auditor
-8. Certificate pinning, signing API requests, encrypting payloads? → `/skill axiom-security`
+8. Certificate pinning, signing API requests, encrypting payloads? → `$axiom-security`
 9. UIWebView or deprecated API rejection? → networking-auditor (Agent)
 10. Want deprecated API / anti-pattern scan? → networking-auditor (Agent)
 
@@ -102,7 +104,7 @@ Do NOT capitulate to sunk cost pressure. The correct approach is:
 
 ## Automated Scanning
 
-**Networking audit** → Launch `networking-auditor` agent or `/axiom:audit networking` (deprecated APIs, anti-patterns, and completeness gaps — transition handling, TLS coverage, connection cleanup, framework selection)
+**Networking audit** → Launch `networking-auditor` agent or `$axiom-command-audit networking` (deprecated APIs, anti-patterns, and completeness gaps — transition handling, TLS coverage, connection cleanup, framework selection)
 
 ## Anti-Rationalization
 

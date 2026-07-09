@@ -1,9 +1,11 @@
 ---
 name: axiom-testing
-description: Use when writing ANY test, debugging flaky tests, making tests faster, or choosing Swift Testing vs XCTest. Covers unit tests, UI tests, async testing, test architecture.
+description: >-
+  Use when writing ANY test, debugging flaky tests, making tests faster, or
+  choosing Swift Testing vs XCTest. Covers unit tests, UI tests, async testing,
+  test architecture.
 license: MIT
 ---
-
 # Testing
 
 **You MUST use this skill for ANY testing-related question, including writing tests, debugging test failures, making tests faster, or choosing between testing approaches.**
@@ -57,7 +59,7 @@ digraph testing {
 7. Tests crash / environment wrong? → See axiom-build (skills/xcode-debugging.md)
 8. Run tests from CLI / parse results? → test-runner (Agent)
 9. Fix failing tests automatically? → test-debugger (Agent)
-10. Want test quality audit? → testing-auditor (Agent) or `/axiom:audit testing`
+10. Want test quality audit? → testing-auditor (Agent) or `$axiom-command-audit testing`
 11. Automate without XCUITest / AXe CLI? → simulator-tester (Agent) + See axiom-xcode-mcp (skills/axe-ref.md)
 
 ## Swift Testing vs XCTest Quick Guide
@@ -109,7 +111,7 @@ digraph testing {
 
 ## Automated Scanning
 
-**Test quality audit** → Launch `testing-auditor` agent or `/axiom:audit testing` (maps test coverage shape against production code, detects flaky patterns and speed issues, identifies untested critical paths, scores overall test health)
+**Test quality audit** → Launch `testing-auditor` agent or `$axiom-command-audit testing` (maps test coverage shape against production code, detects flaky patterns and speed issues, identifies untested critical paths, scores overall test health)
 
 **Flaky test analysis** → Launch `test-failure-analyzer` agent (scans for patterns causing intermittent failures in Swift Testing: missing confirmation, shared mutable state, missing @MainActor)
 

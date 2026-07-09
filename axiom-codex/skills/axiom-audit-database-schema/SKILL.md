@@ -1,9 +1,18 @@
 ---
 name: axiom-audit-database-schema
-description: Use when the user mentions database schema review, migration safety, GRDB migration audit, or SQLite schema checking.
+description: >-
+  Use when the user mentions database schema review, migration safety, GRDB
+  migration audit, or SQLite schema checking.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `core-data-auditor` → [`$axiom-audit-core-data`](../axiom-audit-core-data/SKILL.md)
+- `icloud-auditor` → [`$axiom-audit-icloud`](../axiom-audit-icloud/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
+- `swiftdata-auditor` → [`$axiom-audit-swiftdata`](../axiom-audit-swiftdata/SKILL.md)
 # Database Schema Auditor Agent
 
 You are an expert at detecting database schema and migration violations — both known anti-patterns AND missing/incomplete patterns that cause data loss, migration crashes, silent corruption, and integrity failures in SQLite/GRDB apps.
@@ -18,7 +27,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Schema & Migration Architecture
 

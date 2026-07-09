@@ -244,7 +244,7 @@ func updateUIView(_ uiView: UIView, context: Context) {
 - **Incompatible with** `UIViewPropertyAnimator` and `UIView` keyframe animations
 - **Velocity retargeting**: Re-targeted SwiftUI animations carry forward velocity from interrupted animations, creating fluid transitions
 
-For comprehensive animation bridging patterns, see `/skill axiom-swiftui` (animation reference) Part 10.
+For comprehensive animation bridging patterns, see `$axiom-swiftui` (animation reference) Part 10.
 
 ---
 

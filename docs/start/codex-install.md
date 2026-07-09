@@ -4,7 +4,11 @@ Axiom is available as a native plugin for OpenAI Codex, bringing its iOS develop
 
 ## What You Get
 
-The Codex plugin includes 184 specialized skills covering:
+The native Codex plugin includes 83 invocable skills:
+
+- **27 domain routers** with the complete Axiom reference library
+- **41 specialist workflows** converted from Axiom's Claude custom agents
+- **15 command workflows** converted to explicit `$axiom-command-*` skills
 
 - **SwiftUI** – layout, navigation, animations, performance, architecture, debugging
 - **Data** – SwiftData, Core Data, GRDB, CloudKit, migrations, Codable
@@ -19,11 +23,33 @@ The Codex plugin includes 184 specialized skills covering:
 ## Prerequisites
 
 - **Codex CLI** or Codex web app
-- **Node.js 18+** (for npx)
+- **Node.js 18+** (for the bundled Axiom MCP server)
 
 ## Installation
 
-### npx skills (recommended)
+### Codex plugin marketplace (recommended)
+
+Install the complete plugin — skills, converted command/agent workflows, MCP
+tools, and lifecycle hooks — from Axiom's bundled marketplace:
+
+```bash
+codex plugin marketplace add CharlesWiltgen/Axiom
+codex plugin add axiom@axiom-marketplace
+```
+
+Hooks are gated behind a Codex feature flag and a one-time trust review. Enable
+the feature in `~/.codex/config.toml`:
+
+```toml
+[features]
+hooks = true
+```
+
+On first run after enabling, Codex asks you to trust the plugin's hooks. Review
+and approve them to activate the session context, routing hints, and Swift
+guardrail.
+
+### npx skills (skills only)
 
 ```bash
 npx skills add CharlesWiltgen/Axiom -a codex -g
@@ -37,27 +63,13 @@ To install for the current project only (omit `-g`):
 npx skills add CharlesWiltgen/Axiom -a codex
 ```
 
+This alternative installs source skills only. It does not install the native
+plugin's hooks, MCP tools, or converted command workflows.
+
 ::: tip Verifying Installation
-Run `npx skills list -g` (or `npx skills list` for project-scoped) to see installed skills. You can also use `/plugins` in Codex to check.
+Use `codex plugin list` for the native plugin. For a skills-only installation,
+run `npx skills list -g` (or `npx skills list` for project-scoped installs).
 :::
-
-### Codex plugin marketplace (full plugin, including hooks)
-
-`npx skills` installs the skill content. To install the **full Codex plugin** — skills *plus* Axiom's lifecycle hooks (iOS-version ground-truth at session start, automatic skill routing, and the `@State` write-time guardrail) — add Axiom as a native Codex plugin from its bundled marketplace:
-
-```bash
-codex plugin marketplace add CharlesWiltgen/Axiom
-codex plugin add axiom@axiom-marketplace
-```
-
-Hooks are gated behind a Codex feature flag and a one-time trust review. Enable the feature in `~/.codex/config.toml`:
-
-```toml
-[features]
-hooks = true
-```
-
-On first run after enabling, Codex asks you to trust the plugin's hooks (they ship in the plugin's `hooks/` directory). Approve to activate them.
 
 ### Manual Marketplace (alternative)
 
@@ -80,7 +92,10 @@ Add to your personal marketplace at `~/.agents/plugins/marketplace.json`:
     {
       "name": "axiom",
       "source": { "source": "local", "path": "./Axiom/axiom-codex" },
-      "policy": { "installation": "INSTALLED_BY_DEFAULT" },
+      "policy": {
+        "installation": "INSTALLED_BY_DEFAULT",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Development"
     }
   ]
@@ -110,6 +125,17 @@ Skills activate automatically based on your questions. Just ask:
 "I need to add a database column safely"
 ```
 
+The converted command workflows are explicit-invocation-only. Use the command
+name with the `$axiom-command-` prefix:
+
+```text
+$axiom-command-console
+$axiom-command-analyze-crash ./Crash.ips
+$axiom-command-fix-build
+$axiom-command-audit memory
+$axiom-command-health-check diff
+```
+
 ## Updating
 
 ```bash
@@ -126,15 +152,17 @@ npx skills remove -a codex -g
 
 ## Differences from Claude Code
 
-The Codex plugin includes the same skill content as the Claude Code plugin, with a few differences:
+The Codex plugin preserves the complete Claude plugin content while mapping
+Claude-only extension points onto native Codex surfaces:
 
 | Feature | Claude Code | Codex |
 |---------|-------------|-------|
-| Skills | 175 specialized + 23 routers | 175 specialized (Codex has native routing) |
-| Agents | 38 autonomous auditors | Not supported in Codex plugins |
-| Commands | 12 `/axiom:*` commands | Not supported in Codex plugins |
+| Skills | 27 routers with 261 total skill/reference documents | All 27 routers with the same references |
+| Agents | 41 autonomous agents | 41 specialist Codex skills; explicit invocation where appropriate |
+| Commands | 15 `/axiom:*` commands | 15 `$axiom-command-*` skills with arguments read from the prompt |
 | Hooks | Lifecycle hooks (skill routing, `@State` guardrail, version ground-truth) | Supported via the native plugin install — set `features.hooks = true` |
-| Installation | `/plugin marketplace add` | `npx skills add`, native `codex plugin`, or manual marketplace |
+| MCP/tools | Axiom MCP and bundled tools | Axiom MCP; CLI-backed xclog/xcsym/xcprof tools exposed over MCP |
+| Installation | `/plugin marketplace add` | Native `codex plugin` marketplace; `npx skills` remains skills-only |
 
 ## Troubleshooting
 

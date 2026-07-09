@@ -1,9 +1,19 @@
 ---
 name: axiom-test-simulator
-description: Use when the user mentions simulator testing, visual verification, push notification testing, location simulation, screenshot capture, OR live accessibility validation (VoiceOver announcements, Dynamic Type, ADA checks) on the simulator.
+description: >-
+  Use when the user mentions simulator testing, visual verification, push
+  notification testing, location simulation, screenshot capture, OR live
+  accessibility validation (VoiceOver announcements, Dynamic Type, ADA checks)
+  on the simulator.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `build-fixer` → [`$axiom-fix-build`](../axiom-fix-build/SKILL.md)
+- `test-runner` → [`$axiom-run-tests`](../axiom-run-tests/SKILL.md)
 
 
 > **Note:** This audit may use Bash commands to run builds, tests, or CLI tools.

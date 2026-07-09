@@ -1,9 +1,12 @@
 ---
 name: axiom-integration
-description: Use when integrating ANY iOS system feature - Siri, Shortcuts, widgets, IAP, localization, privacy, alarms, calendar, reminders, contacts, background tasks, push notifications, timers. Covers App Intents, WidgetKit, StoreKit, EventKit, Contacts.
+description: >-
+  Use when integrating ANY iOS system feature - Siri, Shortcuts, widgets, IAP,
+  localization, privacy, alarms, calendar, reminders, contacts, background
+  tasks, push notifications, timers. Covers App Intents, WidgetKit, StoreKit,
+  EventKit, Contacts.
 license: MIT
 ---
-
 # iOS System Integration
 
 **You MUST use this skill for ANY iOS system integration including Siri, Shortcuts, widgets, in-app purchases, background tasks, push notifications, and more.**

@@ -23,6 +23,7 @@ import {
   UNSUPPORTED_TOOL_MATCHERS,
   MATCHERLESS_EVENTS,
   CODEX_EXCLUDED_HOOK_SCRIPTS,
+  rewriteHookScriptForCodex,
   shouldCopyHookScript,
 } from "./codex-hooks.js";
 import {
@@ -1191,13 +1192,14 @@ const codexManifest = path.join(root, "axiom-codex/.codex-plugin/plugin.json");
 if (fs.existsSync(codexManifest)) {
   const codexMtime = fs.statSync(codexManifest).mtimeMs;
 
-  // The Codex variant is rebuilt from skills + agents (npm run build:codex).
+  // The Codex variant is rebuilt from skills + agents + commands (npm run build:codex).
   // Same hybrid as 12b: collect sources newer-by-mtime, then confirm via git
   // (reusing the shared gitStatus) before declaring real staleness.
   const newerFiles: string[] = [];
   const codexSourceDirs = [
     path.join(pluginDir, "skills"),
     path.join(pluginDir, "agents"),
+    path.join(pluginDir, "commands"),
   ];
   for (const dir of codexSourceDirs) {
     if (!fs.existsSync(dir)) continue;
@@ -1595,8 +1597,8 @@ heading("12l. Codex Hooks Fidelity");
 
     // (3) Script copy fidelity. Every referenced script must be present in the
     // Codex hooks dir; every source script that should ship (shouldCopyHookScript,
-    // incl. transitive deps) must be byte-identical there; every excluded script
-    // (e.g. crash-route, no Codex Read tool) must be absent.
+    // incl. transitive deps) must match the deterministic Codex rewrite; every
+    // excluded script (e.g. crash-route, no Codex Read tool) must be absent.
     let copyOk = true;
     for (const s of referencedScripts) {
       if (!fs.existsSync(path.join(codexHooksDir, s))) {
@@ -1613,9 +1615,11 @@ heading("12l. Codex Hooks Fidelity");
         error("codex-hooks", `expected hook script not copied to Codex variant: ${file}. Run: npm run build:codex`);
         copyOk = false;
       } else if (
-        fs.readFileSync(codexScript, "utf8") !== fs.readFileSync(path.join(srcHooksDir, file), "utf8")
+        fs.readFileSync(codexScript, "utf8") !== rewriteHookScriptForCodex(
+          fs.readFileSync(path.join(srcHooksDir, file), "utf8"),
+        )
       ) {
-        error("codex-hooks", `copied hook script drifted from source: ${file}. Run: npm run build:codex`);
+        error("codex-hooks", `copied hook script drifted from its Codex rewrite: ${file}. Run: npm run build:codex`);
         copyOk = false;
       }
     }
@@ -1626,7 +1630,7 @@ heading("12l. Codex Hooks Fidelity");
       }
     }
     if (copyOk) {
-      console.log(`  ✓ ${copiedChecked} hook scripts copied byte-identical; ${CODEX_EXCLUDED_HOOK_SCRIPTS.size} excluded script(s) absent`);
+      console.log(`  ✓ ${copiedChecked} hook scripts match their Codex rewrites; ${CODEX_EXCLUDED_HOOK_SCRIPTS.size} excluded script(s) absent`);
     }
   }
 }
@@ -1648,7 +1652,12 @@ heading("12m. Codex Marketplace Manifest");
       "missing .agents/plugins/marketplace.json — Codex users cannot install axiom-codex",
     );
   } else {
-    type MarketplacePlugin = { name?: string; source?: { path?: string } };
+    type MarketplacePlugin = {
+      name?: string;
+      source?: { path?: string };
+      policy?: { installation?: string; authentication?: string };
+      category?: string;
+    };
     type Marketplace = { name?: string; plugins?: MarketplacePlugin[] };
     let mf: Marketplace | undefined;
     try {
@@ -1673,6 +1682,15 @@ heading("12m. Codex Marketplace Manifest");
       } else if (typeof entry.source?.path !== "string") {
         error("codex-marketplace", "axiom plugin entry has no source.path");
       } else {
+        if (!entry.policy?.installation) {
+          error("codex-marketplace", "axiom plugin entry is missing policy.installation");
+        }
+        if (!entry.policy?.authentication) {
+          error("codex-marketplace", "axiom plugin entry is missing policy.authentication");
+        }
+        if (!entry.category) {
+          error("codex-marketplace", "axiom plugin entry is missing category");
+        }
         const srcPath = entry.source.path;
         const pluginJsonPath = path.join(root, srcPath, ".codex-plugin/plugin.json");
         if (!fs.existsSync(pluginJsonPath)) {
@@ -1879,12 +1897,8 @@ try {
       .filter((d: fs.Dirent) => d.isDirectory());
     const codexSkillCount = codexSkillDirs.length;
 
-    // build-codex emits TWO kinds of dir under skills/: shipped router suites
-    // (source routers minus CODEX_EXCLUDED_SUITES) AND one generated skill per
-    // source agent. The gate must span that SAME universe — comparing all codex
-    // dirs against a router-only expected count is why this check could never
-    // match (65 vs 24) and silently passed. Exclude list + math are shared with
-    // build-codex via scripts/codex-exclude.js so they can't drift (axiom-altb).
+    // build-codex emits router suites, one skill per source agent, and one
+    // collision-free skill per source command. The gate spans that same universe.
     const sourceRouterNames = fs.readdirSync(path.join(pluginDir, "skills"), { withFileTypes: true })
       .filter((d: fs.Dirent) => d.isDirectory() && fs.existsSync(path.join(pluginDir, "skills", d.name, "SKILL.md")))
       .map((d: fs.Dirent) => d.name);
@@ -1901,21 +1915,58 @@ try {
             isEmittableAgent(parseFrontmatter(fs.readFileSync(path.join(sourceAgentsDir, f), "utf8"))),
           ).length
       : 0;
+    const sourceCommandsDir = path.join(pluginDir, "commands");
+    const sourceCommandCount = fs.existsSync(sourceCommandsDir)
+      ? fs.readdirSync(sourceCommandsDir).filter((f: string) => f.endsWith(".md")).length
+      : 0;
     const shippedRouters = shippedRouterCount(sourceRouterNames);
-    const expectedCount = expectedCodexSkillCount(sourceRouterNames, sourceAgentCount);
+    const expectedCount = expectedCodexSkillCount(
+      sourceRouterNames,
+      sourceAgentCount,
+      sourceCommandCount,
+    );
 
     if (codexSkillCount !== expectedCount) {
-      error("codex-fidelity", `Codex has ${codexSkillCount} skills, expected ${expectedCount} (${shippedRouters} shipped routers + ${sourceAgentCount} agent-skills)`);
+      error("codex-fidelity", `Codex has ${codexSkillCount} skills, expected ${expectedCount} (${shippedRouters} routers + ${sourceAgentCount} agent-skills + ${sourceCommandCount} command-skills)`);
     } else {
-      console.log(`  ✓ Codex skill count matches source (${codexSkillCount} = ${shippedRouters} routers + ${sourceAgentCount} agent-skills)`);
+      console.log(`  ✓ Codex skill count matches source (${codexSkillCount} = ${shippedRouters} routers + ${sourceAgentCount} agent-skills + ${sourceCommandCount} command-skills)`);
     }
 
     // Validate every skill has SKILL.md and agents/openai.yaml
     let missingSkillMd = 0;
     let missingYaml = 0;
+    let claudeOnlyInvocationFields = 0;
+    let missingExplicitPolicies = 0;
+    const brokenCodexSkillLinks: string[] = [];
+    const legacyCodexSyntax: string[] = [];
     for (const dir of codexSkillDirs) {
-      if (!fs.existsSync(path.join(codexSkillsDir, dir.name, "SKILL.md"))) missingSkillMd++;
-      if (!fs.existsSync(path.join(codexSkillsDir, dir.name, "agents/openai.yaml"))) missingYaml++;
+      const skillPath = path.join(codexSkillsDir, dir.name, "SKILL.md");
+      const agentYamlPath = path.join(codexSkillsDir, dir.name, "agents/openai.yaml");
+      if (!fs.existsSync(skillPath)) missingSkillMd++;
+      if (!fs.existsSync(agentYamlPath)) {
+        missingYaml++;
+        continue;
+      }
+      if (fs.existsSync(skillPath)) {
+        const skillText = fs.readFileSync(skillPath, "utf8");
+        if (/^disable[-_]model[-_]invocation:\s*true\s*$/m.test(skillText)) {
+          claudeOnlyInvocationFields++;
+        }
+        if (/\$ARGUMENTS|\/skill\s+axiom(?::|-)|\/axiom:[a-z0-9-]+/.test(skillText)) {
+          legacyCodexSyntax.push(dir.name);
+        }
+        for (const match of skillText.matchAll(/\]\(\.\.\/([a-z0-9-]+)\/SKILL\.md\)/g)) {
+          if (!fs.existsSync(path.join(codexSkillsDir, match[1], "SKILL.md"))) {
+            brokenCodexSkillLinks.push(`${dir.name} -> ${match[1]}`);
+          }
+        }
+      }
+      if (dir.name.startsWith("axiom-command-")) {
+        const yamlText = fs.readFileSync(agentYamlPath, "utf8");
+        if (!/^\s*allow_implicit_invocation:\s*false\s*$/m.test(yamlText)) {
+          missingExplicitPolicies++;
+        }
+      }
     }
     if (missingSkillMd > 0) {
       error("codex-fidelity", `${missingSkillMd} Codex skill(s) missing SKILL.md`);
@@ -1926,6 +1977,48 @@ try {
       error("codex-fidelity", `${missingYaml} Codex skill(s) missing agents/openai.yaml`);
     } else {
       console.log(`  ✓ All ${codexSkillCount} Codex skills have agents/openai.yaml`);
+    }
+    if (claudeOnlyInvocationFields > 0) {
+      error("codex-fidelity", `${claudeOnlyInvocationFields} Codex skill(s) retain Claude-only disable-model-invocation metadata`);
+    } else {
+      console.log("  ✓ Codex SKILL.md files contain no Claude-only invocation metadata");
+    }
+    if (missingExplicitPolicies > 0) {
+      error("codex-fidelity", `${missingExplicitPolicies} command skill(s) are missing policy.allow_implicit_invocation: false`);
+    } else {
+      console.log("  ✓ Every command skill is explicit-invocation-only in agents/openai.yaml");
+    }
+    if (legacyCodexSyntax.length > 0) {
+      error("codex-fidelity", `Codex skills retain Claude runtime syntax: ${legacyCodexSyntax.join(", ")}`);
+    } else {
+      console.log("  ✓ Codex skills contain no Claude runtime invocation syntax");
+    }
+    if (brokenCodexSkillLinks.length > 0) {
+      error("codex-fidelity", `Codex sibling-skill links do not resolve: ${brokenCodexSkillLinks.join(", ")}`);
+    } else {
+      console.log("  ✓ All converted agent-dispatch links resolve");
+    }
+
+    const sourceBinDir = path.join(pluginDir, "bin");
+    const codexBinDir = path.join(codexDir, "bin");
+    const sourceBinaries = fs.existsSync(sourceBinDir)
+      ? fs.readdirSync(sourceBinDir).filter((file: string) =>
+          fs.statSync(path.join(sourceBinDir, file)).isFile())
+      : [];
+    const missingBinaries = sourceBinaries.filter((file: string) =>
+      !fs.existsSync(path.join(codexBinDir, file)));
+    const driftedBinaries = sourceBinaries.filter((file: string) => {
+      const target = path.join(codexBinDir, file);
+      return fs.existsSync(target)
+        && !fs.readFileSync(path.join(sourceBinDir, file)).equals(fs.readFileSync(target));
+    });
+    if (missingBinaries.length || driftedBinaries.length) {
+      error(
+        "codex-fidelity",
+        `Codex binary parity failed (missing: ${missingBinaries.join(", ") || "none"}; drifted: ${driftedBinaries.join(", ") || "none"})`,
+      );
+    } else {
+      console.log(`  ✓ Codex plugin ships all ${sourceBinaries.length} Axiom binaries`);
     }
   }
 } catch (e: unknown) {

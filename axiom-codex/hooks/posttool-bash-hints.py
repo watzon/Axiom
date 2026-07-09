@@ -87,7 +87,7 @@ _PATTERN_RULES: list[tuple[re.Pattern, str]] = [
     ),
     (
         re.compile(r"error:.*module.*not found|linker command failed"),
-        "💡 Build configuration issue. Try: /axiom:fix-build",
+        "💡 Build configuration issue. Try: $axiom-command-fix-build",
     ),
 ]
 
@@ -225,7 +225,7 @@ def duration_hints(command: str, output: str, duration_ms: int | None) -> list[s
         hints.append(
             f"💡 Long xcodebuild ({seconds}s) ended in failure. Check for "
             "zombie processes: `pgrep -x xcodebuild | wc -l`. "
-            "Try: /axiom:fix-build"
+            "Try: $axiom-command-fix-build"
         )
     return hints
 

@@ -16,7 +16,7 @@ Two independent engines:
 
 | If you want… | Use instead |
 |---|---|
-| To detect *where* faces are in a single image (bounding boxes, landmarks) | Vision — `DetectFaceRectanglesRequest` (`/skill axiom-vision`). MediaIntelligence *groups identities across many assets*; it does not replace per-image detection. |
+| To detect *where* faces are in a single image (bounding boxes, landmarks) | Vision — `DetectFaceRectanglesRequest` (`$axiom-vision`). MediaIntelligence *groups identities across many assets*; it does not replace per-image detection. |
 | The system Photos "People" album | PhotoKit — that album is system-owned. `FaceGroupAnalyzer` builds *your own* index over assets you manage (`skills/photo-library.md`). |
 | To identify a song / match audio | ShazamKit (`skills/shazamkit.md`); for tempo/key/structure, `skills/music-understanding.md`. |
 

@@ -262,7 +262,7 @@ Order matters: fix the build architecture first (submission hard gate), then the
 The Axiom `modernization-helper` agent (see `/agents/modernization-helper.md`) scans for deprecated APIs across the codebase — `WKExtensionDelegate`, `NavigationView`, `CLKComplicationDataSource` without a migrator, `WKHostingController` left after full migration, and similar. Run it after each axis to catch residue:
 
 ```
-/axiom:modernize
+$axiom-command-modernize
 ```
 
 ## Common Mistakes

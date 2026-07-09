@@ -1,9 +1,11 @@
 ---
 name: axiom-games
-description: Use when building ANY 2D or 3D game with SpriteKit, SceneKit, or RealityKit, or adding touch controls or game controller support. Covers scene graphs, ECS, physics, actions, game loops, rendering, TouchController, GCController.
+description: >-
+  Use when building ANY 2D or 3D game with SpriteKit, SceneKit, or RealityKit,
+  or adding touch controls or game controller support. Covers scene graphs, ECS,
+  physics, actions, game loops, rendering, TouchController, GCController.
 license: MIT
 ---
-
 # Games
 
 **You MUST use this skill for ANY game development, SpriteKit, SceneKit, RealityKit, touch controls, game controller, or interactive simulation work.**
@@ -95,7 +97,7 @@ digraph games {
 
 ## Automated Scanning
 
-**SpriteKit audit** → Launch `spritekit-auditor` agent or `/axiom:audit spritekit`
+**SpriteKit audit** → Launch `spritekit-auditor` agent or `$axiom-command-audit spritekit`
 
 Detects anti-patterns AND architectural gaps:
 - Physics bitmask issues (default `0xFFFFFFFF`, missing `contactTestBitMask`, magic numbers)

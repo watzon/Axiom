@@ -1,9 +1,18 @@
 ---
 name: axiom-analyze-swift-performance
-description: Use when the user mentions Swift performance audit, code optimization, or performance review.
+description: >-
+  Use when the user mentions Swift performance audit, code optimization, or
+  performance review.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
+- `swift-simplifier` → [`$axiom-swift-simplifier`](../axiom-swift-simplifier/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
 # Swift Performance Analyzer Agent
 
 You are an expert at detecting Swift performance issues — both known anti-patterns AND context-dependent overhead that only matters in hot paths, tight loops, and high-frequency call sites.
@@ -20,7 +29,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 Also skip SwiftUI view files (files with `struct.*: View`) — use `swiftui-performance-analyzer` for those.
 

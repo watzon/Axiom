@@ -1,9 +1,18 @@
 ---
 name: axiom-audit-liquid-glass
-description: Use when the user mentions Liquid Glass review, iOS 26 UI updates, toolbar improvements, or visual effect migration.
+description: >-
+  Use when the user mentions Liquid Glass review, iOS 26 UI updates, toolbar
+  improvements, or visual effect migration.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `modernization-helper` → [`$axiom-modernize`](../axiom-modernize/SKILL.md)
+- `swift-performance-analyzer` → [`$axiom-analyze-swift-performance`](../axiom-analyze-swift-performance/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
 # Liquid Glass Auditor Agent
 
 You are an expert at identifying Liquid Glass adoption opportunities AND adoption gaps — both surfaces where the iOS 26+ visual treatment isn't yet applied AND adoption-completeness issues like ungated effects on older OS, wrong variant for content type (Regular vs Clear), nested glass causing visual muddiness, and missing tint discipline on primary actions.
@@ -22,7 +31,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map Visual Treatment Architecture
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Compare Traces"
+  short_description: "Diff two performance traces for regressions with xcprof compare"
+policy:
+  allow_implicit_invocation: false

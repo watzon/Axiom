@@ -5,18 +5,9 @@
 // the scripts/version-regex.js precedent: a .js module imported with an explicit
 // `.js` extension, because root scripts run under bare-node type-stripping.
 //
-// CURATED exclusion list, NOT "all routers" — most router suites DO ship to Codex.
-// Annotate each entry with WHY it's withheld. History worth keeping:
-//   - axiom-xcode-mcp was removed 2026-06-13 (axiom-pkek): Codex is a first-class
-//     consumer (it documents `codex mcp add xcode -- xcrun mcpbridge`), so it ships.
-//   - 6 stale pre-v3.0 axiom-ios-* names were pruned the same day (axiom-u5c0):
-//     they matched no current suite and only inflated the excluded count.
-
-export const CODEX_EXCLUDED_SUITES = [
-  'axiom-apple-docs', // Xcode-bundled for-LLM doc routing — Codex fit not yet assessed
-  'axiom-shipping',   // App Store Connect submission workflow — Codex fit not yet assessed
-  'axiom-tools',      // Claude Code-specific discipline injection + onboarding
-];
+// Codex now ships every router suite. Provider-specific wording and invocation
+// syntax are rewritten by codex-transform.js instead of withholding content.
+export const CODEX_EXCLUDED_SUITES = [];
 
 // Router suites that actually ship to Codex = source routers minus the excludes
 // that match a real source suite. Stale exclude entries (no matching suite) are
@@ -41,6 +32,11 @@ export function isEmittableAgent(frontmatter) {
 // router suites + one generated skill per source agent. The pre-deploy gate must
 // span this SAME universe; comparing all codex dirs (routers + agents) against a
 // router-only expected count is the bug that made the check unable to ever match.
-export function expectedCodexSkillCount(sourceRouterNames, sourceAgentCount, excludeList = CODEX_EXCLUDED_SUITES) {
-  return shippedRouterCount(sourceRouterNames, excludeList) + sourceAgentCount;
+export function expectedCodexSkillCount(
+  sourceRouterNames,
+  sourceAgentCount,
+  sourceCommandCount = 0,
+  excludeList = CODEX_EXCLUDED_SUITES,
+) {
+  return shippedRouterCount(sourceRouterNames, excludeList) + sourceAgentCount + sourceCommandCount;
 }

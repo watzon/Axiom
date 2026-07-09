@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Audit"
+  short_description: "Smart audit selector"
+policy:
+  allow_implicit_invocation: false

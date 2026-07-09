@@ -1,9 +1,11 @@
 ---
 name: axiom-data
-description: Use when working with ANY data persistence, database, storage, CloudKit, migration, or serialization. Covers SwiftData, Core Data, GRDB, SQLite, CloudKit sync, file storage, Codable, migrations.
+description: >-
+  Use when working with ANY data persistence, database, storage, CloudKit,
+  migration, or serialization. Covers SwiftData, Core Data, GRDB, SQLite,
+  CloudKit sync, file storage, Codable, migrations.
 license: MIT
 ---
-
 # Data & Persistence
 
 **You MUST use this skill for ANY data persistence, database, storage, CloudKit, or serialization work.**
@@ -58,13 +60,13 @@ Use this skill when working with:
 
 ### Automated Scanning
 
-**Core Data audit** → Launch `core-data-auditor` agent or `/axiom:audit core-data` (safety violations, architectural gaps — migration options, thread-confinement, N+1 queries, merge policies, context isolation)
-**Codable audit** → Launch `codable-auditor` agent or `/axiom:audit codable` (safety violations, semantic gaps — try? swallowing errors, JSONSerialization, date handling, silent field drops, wrapper-hidden fallbacks, cross-file strategy drift, enum future-case crashes)
-**iCloud audit** → Launch `icloud-auditor` agent or `/axiom:audit icloud` (entitlement checks, file coordination, incomplete CKError matrix coverage, missing account-change observation, polling vs CKSubscriptions, SwiftData + CloudKit unsupported features, compound risks like uncoordinated I/O across extensions)
-**Storage audit** → Launch `storage-auditor` agent or `/axiom:audit storage` (wrong file locations, missing backup exclusions, sensitive data on disk vs Keychain, missing App Group containers, unbounded cache growth, orphan files, compound risks like user data in tmp/ + critical content)
-**Database schema audit** → Launch `database-schema-auditor` agent or `/axiom:audit database-schema` (unsafe ALTER TABLE, DROP operations, missing idempotency, FK constraints declared but not enforced, incomplete upgrade paths, compound risks like INSERT OR REPLACE on FK-referenced tables)
-**GRDB performance audit** → Launch `grdb-performance-auditor` agent or `/axiom:audit grdb-performance` (raw SQL string interpolation, missing FK indexes in raw SQL, missing PRAGMA optimize for raw-GRDB apps, journal mode mismatch for app-group DBs, missing observesSuspensionNotifications for shared DBs, prefix-redundant indexes in raw SQL, legacy Record subclass)
-**SwiftData audit** → Launch `swiftdata-auditor` agent or `/axiom:audit swiftdata` (struct models, missing schema registration, array relationships without defaults, background context misuse, N+1 patterns, stale predicates, CloudKit conformance gaps, compound risks like struct model + array relationship)
+**Core Data audit** → Launch `core-data-auditor` agent or `$axiom-command-audit core-data` (safety violations, architectural gaps — migration options, thread-confinement, N+1 queries, merge policies, context isolation)
+**Codable audit** → Launch `codable-auditor` agent or `$axiom-command-audit codable` (safety violations, semantic gaps — try? swallowing errors, JSONSerialization, date handling, silent field drops, wrapper-hidden fallbacks, cross-file strategy drift, enum future-case crashes)
+**iCloud audit** → Launch `icloud-auditor` agent or `$axiom-command-audit icloud` (entitlement checks, file coordination, incomplete CKError matrix coverage, missing account-change observation, polling vs CKSubscriptions, SwiftData + CloudKit unsupported features, compound risks like uncoordinated I/O across extensions)
+**Storage audit** → Launch `storage-auditor` agent or `$axiom-command-audit storage` (wrong file locations, missing backup exclusions, sensitive data on disk vs Keychain, missing App Group containers, unbounded cache growth, orphan files, compound risks like user data in tmp/ + critical content)
+**Database schema audit** → Launch `database-schema-auditor` agent or `$axiom-command-audit database-schema` (unsafe ALTER TABLE, DROP operations, missing idempotency, FK constraints declared but not enforced, incomplete upgrade paths, compound risks like INSERT OR REPLACE on FK-referenced tables)
+**GRDB performance audit** → Launch `grdb-performance-auditor` agent or `$axiom-command-audit grdb-performance` (raw SQL string interpolation, missing FK indexes in raw SQL, missing PRAGMA optimize for raw-GRDB apps, journal mode mismatch for app-group DBs, missing observesSuspensionNotifications for shared DBs, prefix-redundant indexes in raw SQL, legacy Record subclass)
+**SwiftData audit** → Launch `swiftdata-auditor` agent or `$axiom-command-audit swiftdata` (struct models, missing schema registration, array relationships without defaults, background context misuse, N+1 patterns, stale predicates, CloudKit conformance gaps, compound risks like struct model + array relationship)
 
 ## Decision Tree
 
@@ -97,8 +99,8 @@ Use this skill when working with:
 23a. Want GRDB performance/app-group scan? → grdb-performance-auditor (Agent)
 24. Want SwiftData code audit? → swiftdata-auditor (Agent)
 25. tvOS data persistence? → See axiom-swift (skills/tvos.md) (CRITICAL: no persistent local storage) + `skills/sqlitedata.md` (CloudKit SyncEngine)
-26. SwiftData @MainActor / background context threading? → `/skill axiom-concurrency`
-27. Structured data generation with Foundation Models? → `/skill axiom-ai`
+26. SwiftData @MainActor / background context threading? → `$axiom-concurrency`
+27. Structured data generation with Foundation Models? → `$axiom-ai`
 
 #### Sync patterns
 - HealthKit anchored/observer queries as a generalizable change-tracking pattern → See axiom-health (skills/sync-and-background.md)

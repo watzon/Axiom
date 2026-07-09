@@ -1,9 +1,11 @@
 ---
 name: axiom-swiftui
-description: Use when building, fixing, or improving ANY SwiftUI UI — views, navigation, layout, animations, performance, architecture, gestures, debugging, iOS 26 features.
+description: >-
+  Use when building, fixing, or improving ANY SwiftUI UI — views, navigation,
+  layout, animations, performance, architecture, gestures, debugging, iOS 26
+  features.
 license: MIT
 ---
-
 # SwiftUI
 
 **You MUST use this skill for ANY SwiftUI work including views, state, navigation, layout, animations, architecture, gestures, and debugging.**
@@ -53,8 +55,8 @@ These topics are part of the broader iOS UI domain but live in separate suites:
 - tvOS (focus, remote, text input) → See axiom-swift (skills/tvos.md)
 - App-level composition (root, auth, scenes) → See axiom-design (skills/app-composition.md)
 - Drag/drop, sharing, copy/paste → See axiom-swift (skills/transferable-ref.md)
-- VoiceOver, Dynamic Type → `/skill axiom-accessibility`
-- UI test flakiness → `/skill axiom-testing`
+- VoiceOver, Dynamic Type → `$axiom-accessibility`
+- UI test flakiness → `$axiom-testing`
 - UX dead ends, dismiss traps → Launch `ux-flow-auditor` agent
 
 #### watchOS-specific patterns
@@ -98,12 +100,12 @@ digraph swiftui {
 ## Automated Scanning
 
 - Architecture audit → Launch `swiftui-architecture-auditor` agent
-- Performance scan → Launch `swiftui-performance-analyzer` agent or `/axiom:audit swiftui-performance`
-- Navigation audit → Launch `swiftui-nav-auditor` agent or `/axiom:audit swiftui-nav`
-- Layout audit → Launch `swiftui-layout-auditor` agent or `/axiom:audit swiftui-layout`
-- UX flow audit → Launch `ux-flow-auditor` agent or `/axiom:audit ux-flow`
-- Liquid Glass scan → Launch `liquid-glass-auditor` agent or `/axiom:audit liquid-glass` (detects migration opportunities AND adoption-completeness gaps: variant discipline for media surfaces, glass-on-glass nesting, missing `if #available` gates, primary-action tinting, `.tabRole(.search)`; scores ADOPTED / PARTIAL / NOT ADOPTED)
-- TextKit scan → Launch `textkit-auditor` agent or `/axiom:audit textkit` (detects fallback triggers, glyph APIs that corrupt complex scripts, missing Writing Tools wiring, AND architectural gaps like missing fallback observation, SwiftUI wrappers dropping TextKit 2 properties, missing `isWritingToolsActive` guards; scores MODERN / MIXED / LEGACY)
+- Performance scan → Launch `swiftui-performance-analyzer` agent or `$axiom-command-audit swiftui-performance`
+- Navigation audit → Launch `swiftui-nav-auditor` agent or `$axiom-command-audit swiftui-nav`
+- Layout audit → Launch `swiftui-layout-auditor` agent or `$axiom-command-audit swiftui-layout`
+- UX flow audit → Launch `ux-flow-auditor` agent or `$axiom-command-audit ux-flow`
+- Liquid Glass scan → Launch `liquid-glass-auditor` agent or `$axiom-command-audit liquid-glass` (detects migration opportunities AND adoption-completeness gaps: variant discipline for media surfaces, glass-on-glass nesting, missing `if #available` gates, primary-action tinting, `.tabRole(.search)`; scores ADOPTED / PARTIAL / NOT ADOPTED)
+- TextKit scan → Launch `textkit-auditor` agent or `$axiom-command-audit textkit` (detects fallback triggers, glyph APIs that corrupt complex scripts, missing Writing Tools wiring, AND architectural gaps like missing fallback observation, SwiftUI wrappers dropping TextKit 2 properties, missing `isWritingToolsActive` guards; scores MODERN / MIXED / LEGACY)
 
 ## Anti-Rationalization
 

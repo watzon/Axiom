@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Ui"
+  short_description: "Drive and validate the iOS simulator UI and accessibility with xcui"
+policy:
+  allow_implicit_invocation: false

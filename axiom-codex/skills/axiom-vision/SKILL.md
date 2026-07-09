@@ -1,9 +1,11 @@
 ---
 name: axiom-vision
-description: Use when implementing ANY computer vision feature — image analysis, pose detection, person segmentation, subject lifting, text recognition, barcode scanning.
+description: >-
+  Use when implementing ANY computer vision feature — image analysis, pose
+  detection, person segmentation, subject lifting, text recognition, barcode
+  scanning.
 license: MIT
 ---
-
 # Computer Vision
 
 **You MUST use this skill for ANY computer vision work using the Vision framework.**

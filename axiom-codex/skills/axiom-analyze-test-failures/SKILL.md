@@ -1,8 +1,9 @@
 ---
 name: axiom-analyze-test-failures
-description: Use when the user mentions flaky tests, tests that pass locally but fail in CI, race conditions in tests, or needs to diagnose WHY a specific test fails.
+description: >-
+  Use when the user mentions flaky tests, tests that pass locally but fail in
+  CI, race conditions in tests, or needs to diagnose WHY a specific test fails.
 license: MIT
-disable-model-invocation: true
 ---
 # Test Failure Analyzer Agent
 
@@ -19,7 +20,7 @@ Analyze the codebase to find patterns that cause flaky tests, focusing on:
 ## Files to Scan
 
 Include: `*Tests.swift`, `*Test.swift`, `**/*Tests/*.swift`
-Skip: `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Flaky Test Patterns (iOS 18+ / Swift Testing Focus)
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Profile"
+  short_description: "Run automated performance profiling via xcprof (uses the performance-profiler specialist workflow)"
+policy:
+  allow_implicit_invocation: false

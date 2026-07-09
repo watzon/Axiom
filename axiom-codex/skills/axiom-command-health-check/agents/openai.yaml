@@ -1,0 +1,5 @@
+interface:
+  display_name: "Command Health Check"
+  short_description: "Run a comprehensive health check"
+policy:
+  allow_implicit_invocation: false

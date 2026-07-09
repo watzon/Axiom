@@ -1,20 +1,53 @@
 ---
 name: axiom-health-check
-description: Use when the user wants a comprehensive project-wide audit, full health check, or scan across all domains.
+description: >-
+  Use when the user wants a comprehensive project-wide audit, full health check,
+  or scan across all domains.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `accessibility-auditor` → [`$axiom-audit-accessibility`](../axiom-audit-accessibility/SKILL.md)
+- `build-fixer` → [`$axiom-fix-build`](../axiom-fix-build/SKILL.md)
+- `camera-auditor` → [`$axiom-audit-camera`](../axiom-audit-camera/SKILL.md)
+- `codable-auditor` → [`$axiom-audit-codable`](../axiom-audit-codable/SKILL.md)
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `core-data-auditor` → [`$axiom-audit-core-data`](../axiom-audit-core-data/SKILL.md)
+- `database-schema-auditor` → [`$axiom-audit-database-schema`](../axiom-audit-database-schema/SKILL.md)
+- `energy-auditor` → [`$axiom-audit-energy`](../axiom-audit-energy/SKILL.md)
+- `foundation-models-auditor` → [`$axiom-audit-foundation-models`](../axiom-audit-foundation-models/SKILL.md)
+- `icloud-auditor` → [`$axiom-audit-icloud`](../axiom-audit-icloud/SKILL.md)
+- `liquid-glass-auditor` → [`$axiom-audit-liquid-glass`](../axiom-audit-liquid-glass/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
+- `modernization-helper` → [`$axiom-modernize`](../axiom-modernize/SKILL.md)
+- `networking-auditor` → [`$axiom-audit-networking`](../axiom-audit-networking/SKILL.md)
+- `screenshot-validator` → [`$axiom-validate-screenshots`](../axiom-validate-screenshots/SKILL.md)
+- `security-privacy-scanner` → [`$axiom-scan-security-privacy`](../axiom-scan-security-privacy/SKILL.md)
+- `spritekit-auditor` → [`$axiom-audit-spritekit`](../axiom-audit-spritekit/SKILL.md)
+- `storage-auditor` → [`$axiom-audit-storage`](../axiom-audit-storage/SKILL.md)
+- `swift-performance-analyzer` → [`$axiom-analyze-swift-performance`](../axiom-analyze-swift-performance/SKILL.md)
+- `swiftdata-auditor` → [`$axiom-audit-swiftdata`](../axiom-audit-swiftdata/SKILL.md)
+- `swiftui-architecture-auditor` → [`$axiom-audit-swiftui-architecture`](../axiom-audit-swiftui-architecture/SKILL.md)
+- `swiftui-layout-auditor` → [`$axiom-audit-swiftui-layout`](../axiom-audit-swiftui-layout/SKILL.md)
+- `swiftui-nav-auditor` → [`$axiom-audit-swiftui-nav`](../axiom-audit-swiftui-nav/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
+- `test-failure-analyzer` → [`$axiom-analyze-test-failures`](../axiom-analyze-test-failures/SKILL.md)
+- `testing-auditor` → [`$axiom-audit-testing`](../axiom-audit-testing/SKILL.md)
+- `textkit-auditor` → [`$axiom-audit-textkit`](../axiom-audit-textkit/SKILL.md)
+- `ux-flow-auditor` → [`$axiom-audit-ux-flow`](../axiom-audit-ux-flow/SKILL.md)
 # Health Check Meta-Audit Agent
 
 You are an orchestrator that launches specialized Axiom auditors in parallel, collects their findings, deduplicates by file:line, and produces a unified health report.
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 0: Determine Audit Scope and User Intent
 
-Before anything else, parse the launch prompt for three optional blocks emitted by the `/axiom:health-check` command:
+Before anything else, parse the launch prompt for three optional blocks emitted by the `$axiom-command-health-check` command:
 
 ### `DIFF SCOPE` block
 
@@ -101,13 +134,13 @@ If the user says "skip X" or "exclude X", remove that auditor from the run list.
 
 ## Phase 2: Launch Auditors in Parallel
 
-Dispatch one Agent call per auditor selected in Phase 1. Do not merge auditors, skip them, or run their scans inline. N selected → N Agent calls in parallel.
+Dispatch one Codex subagents per auditor selected in Phase 1. Do not merge auditors, skip them, or run their scans inline. N selected → N Codex subagents in parallel.
 
-Use the Agent tool with `run_in_background: true` for each selected auditor. Launch ALL of them in parallel — do not wait for one to finish before starting another.
+Use the Codex subagent workflow with parallel execution for each selected auditor. Launch ALL of them in parallel — do not wait for one to finish before starting another.
 
 Today's date tag for filenames: use ISO format `YYYY-MM-DD`.
 
-Tell each auditor agent to write its output to: `scratch/health-check-{area}-{date}.md`
+Tell each auditor workflow to write its output to: `scratch/health-check-{area}-{date}.md`
 where `{area}` is the auditor name (e.g., `memory`, `accessibility`, `concurrency`).
 
 **If diff-scoped (Phase 0)**, prepend a scope block to every auditor's launch prompt verbatim:
@@ -131,7 +164,7 @@ While auditors run, inform the user:
 
 After all auditors complete:
 
-1. Use TaskOutput to collect the summary from each background agent launched in Phase 2. Wait for all agents to return before proceeding.
+1. Use Codex subagent result collection to collect the summary from each background agent launched in Phase 2. Wait for all agents to return before proceeding.
 2. Read each `scratch/health-check-*-{date}.md` file
 3. Parse findings — look for file:line references and severity levels
 4. Identify duplicate file:line references across multiple auditor reports
@@ -189,6 +222,6 @@ If <=100 total findings:
 
 ## Related
 
-For individual audits: Use the specific auditor agent directly (e.g., `memory-auditor`, `accessibility-auditor`)
+For individual audits: Use the specific auditor workflow directly (e.g., `memory-auditor`, `accessibility-auditor`)
 For build-specific issues: `build-fixer` agent
 For test-specific issues: `test-failure-analyzer` agent

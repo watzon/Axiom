@@ -1,9 +1,11 @@
 ---
 name: axiom-uikit
-description: Use when bridging UIKit and SwiftUI, modernizing UIKit apps (scene lifecycle, resizability), debugging Auto Layout, Combine, TextKit, PencilKit, or UIKit animations.
+description: >-
+  Use when bridging UIKit and SwiftUI, modernizing UIKit apps (scene lifecycle,
+  resizability), debugging Auto Layout, Combine, TextKit, PencilKit, or UIKit
+  animations.
 license: MIT
 ---
-
 # UIKit & Bridging
 
 **You MUST use this skill for ANY UIKit bridging, Auto Layout, Combine, TextKit, or UIKit animation work.**
@@ -60,8 +62,8 @@ digraph uikit {
 4. Combine publishers / AnyCancellable / @Published / Combine ↔ async bridge? → `skills/combine-patterns.md`
 5. TextKit 2 / Writing Tools / TextEditor / TextKit 1 migration? → `skills/textkit-ref.md`
 6. PencilKit canvas / Apple Pencil / PaperKit markup? → `skills/pencilkit-paperkit.md`
-7. Pure SwiftUI view question (no UIKit bridging)? → `/skill axiom-swiftui`
-8. Design decisions, HIG, Liquid Glass, SF Symbols, typography? → `/skill axiom-design`
+7. Pure SwiftUI view question (no UIKit bridging)? → `$axiom-swiftui`
+8. Design decisions, HIG, Liquid Glass, SF Symbols, typography? → `$axiom-design`
 9. Block retain cycles in UIKit callbacks? → See axiom-performance (`skills/objc-block-retain-cycles.md`)
 10. Memory leaks from Combine subscriptions? → Start with `skills/combine-patterns.md`, then axiom-performance if leak persists
 

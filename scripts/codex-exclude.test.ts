@@ -16,7 +16,7 @@ import {
 } from "./codex-exclude.js";
 
 describe("shippedRouterCount", () => {
-  it("subtracts only the excludes that match a real source suite", () => {
+  it("ships every source suite by default", () => {
     const routers = [
       "axiom-swiftui",
       "axiom-apple-docs",
@@ -24,8 +24,8 @@ describe("shippedRouterCount", () => {
       "axiom-tools",
       "axiom-data",
     ];
-    // 3 of the 5 are in the default exclude list → 2 ship.
-    assert.equal(shippedRouterCount(routers), 2);
+    assert.deepEqual(CODEX_EXCLUDED_SUITES, []);
+    assert.equal(shippedRouterCount(routers), routers.length);
   });
 
   it("ignores stale exclude entries (no matching suite), never subtracting them", () => {
@@ -40,33 +40,38 @@ describe("shippedRouterCount", () => {
 });
 
 describe("expectedCodexSkillCount", () => {
-  it("equals shipped routers plus every agent-skill (the universe Codex emits)", () => {
-    const routers = ["axiom-swiftui", "axiom-apple-docs", "axiom-data"]; // 1 excluded → 2 ship
+  it("equals routers plus every agent-skill and command-skill", () => {
+    const routers = ["axiom-swiftui", "axiom-apple-docs", "axiom-data"];
     const agentCount = 41;
-    assert.equal(expectedCodexSkillCount(routers, agentCount), 2 + agentCount);
+    const commandCount = 15;
+    assert.equal(expectedCodexSkillCount(routers, agentCount, commandCount), 3 + agentCount + commandCount);
   });
 
   it("drops the expected count by exactly one when a shipped router is removed (catches an under-build)", () => {
     const routers = ["axiom-swiftui", "axiom-data", "axiom-concurrency"];
-    const full = expectedCodexSkillCount(routers, 41, []);
-    const missingOne = expectedCodexSkillCount(routers.slice(1), 41, []);
+    const full = expectedCodexSkillCount(routers, 41, 15, []);
+    const missingOne = expectedCodexSkillCount(routers.slice(1), 41, 15, []);
     assert.equal(full - missingOne, 1);
   });
 
   it("drops the expected count by one when one more agent is emittable (catches a dropped agent)", () => {
     const routers = ["axiom-swiftui", "axiom-data"];
-    assert.equal(expectedCodexSkillCount(routers, 41, []) - expectedCodexSkillCount(routers, 40, []), 1);
+    assert.equal(expectedCodexSkillCount(routers, 41, 15, []) - expectedCodexSkillCount(routers, 40, 15, []), 1);
   });
 
-  it("matches the real tree shape: 27 routers − 3 excluded + 41 agents = 65", () => {
+  it("drops the expected count by one when a command is omitted", () => {
+    const routers = ["axiom-swiftui", "axiom-data"];
+    assert.equal(expectedCodexSkillCount(routers, 41, 15) - expectedCodexSkillCount(routers, 41, 14), 1);
+  });
+
+  it("matches the real tree shape: 27 routers + 41 agents + 15 commands = 83", () => {
     const SOURCE_ROUTERS = 27;
     const AGENTS = 41;
+    const COMMANDS = 15;
     const routers = Array.from({ length: SOURCE_ROUTERS }, (_, i) => `axiom-suite-${i}`);
-    // Plant the three real excludes as actual suite names so they subtract.
-    [routers[0], routers[1], routers[2]] = CODEX_EXCLUDED_SUITES;
-    const expected = SOURCE_ROUTERS - CODEX_EXCLUDED_SUITES.length + AGENTS;
-    assert.equal(expectedCodexSkillCount(routers, AGENTS), expected);
-    assert.equal(expected, 65);
+    const expected = SOURCE_ROUTERS + AGENTS + COMMANDS;
+    assert.equal(expectedCodexSkillCount(routers, AGENTS, COMMANDS), expected);
+    assert.equal(expected, 83);
   });
 });
 

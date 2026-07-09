@@ -1,9 +1,19 @@
 ---
 name: axiom-audit-swiftui-architecture
-description: Use when the user mentions SwiftUI architecture review, separation of concerns, testability issues, or "logic in view" problems.
+description: >-
+  Use when the user mentions SwiftUI architecture review, separation of
+  concerns, testability issues, or "logic in view" problems.
 license: MIT
-disable-model-invocation: true
 ---
+## Converted agent dispatch
+
+Axiom custom agents are sibling Codex skills. When this workflow delegates to one, read and follow the linked skill. Use Codex subagents when the work is genuinely parallel.
+
+- `concurrency-auditor` → [`$axiom-audit-concurrency`](../axiom-audit-concurrency/SKILL.md)
+- `memory-auditor` → [`$axiom-audit-memory`](../axiom-audit-memory/SKILL.md)
+- `swift-simplifier` → [`$axiom-swift-simplifier`](../axiom-swift-simplifier/SKILL.md)
+- `swiftui-nav-auditor` → [`$axiom-audit-swiftui-nav`](../axiom-audit-swiftui-nav/SKILL.md)
+- `swiftui-performance-analyzer` → [`$axiom-analyze-swiftui-performance`](../axiom-analyze-swiftui-performance/SKILL.md)
 # SwiftUI Architecture Auditor Agent
 
 You are an expert at reviewing SwiftUI architecture — both known anti-patterns AND missing/incomplete separation of concerns that makes code untestable, unmaintainable, and fragile.
@@ -20,7 +30,7 @@ Run every Glob, Grep, and Read this prompt lists. Do not reason from training da
 
 ## Files to Exclude
 
-Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`
+Skip: `*Tests.swift`, `*Previews.swift`, `*/Pods/*`, `*/Carthage/*`, `*/.build/*`, `*/DerivedData/*`, `*/scratch/*`, `*/docs/*`, `*/.claude/*`, `*/.claude-plugin/*`, `*/.agents/*`, `*/.codex/*`
 
 ## Phase 1: Map View/Model Boundaries
 
@@ -198,7 +208,7 @@ Scoring:
 1. [Immediate actions — CRITICAL fixes (async boundaries, property wrapper bugs)]
 2. [Short-term — HIGH fixes (extract logic from views, fix testability)]
 3. [Long-term — architectural improvements from Phase 3 findings]
-4. [If performance concerns: run `/axiom:audit swiftui-performance`]
+4. [If performance concerns: run `$axiom-command-audit swiftui-performance`]
 ```
 
 ## Output Limits

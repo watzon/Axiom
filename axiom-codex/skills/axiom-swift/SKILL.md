@@ -1,9 +1,11 @@
 ---
 name: axiom-swift
-description: Use when reviewing Swift code for modern idioms, working with noncopyable types, implementing drag and drop, adding debug deep links, or building for tvOS.
+description: >-
+  Use when reviewing Swift code for modern idioms, working with noncopyable
+  types, implementing drag and drop, adding debug deep links, or building for
+  tvOS.
 license: MIT
 ---
-
 # Swift Language & Platform
 
 **You MUST use this skill for ANY Swift idiom review, ownership/noncopyable types, Transferable/drag-and-drop, debug deep links, or tvOS development.**
@@ -31,7 +33,7 @@ license: MIT
 | tvOS storage constraints (no Documents dir) | See `skills/tvos.md` |
 | tvOS text input, AVPlayer tuning | See `skills/tvos.md` |
 | TVUIKit components | See `skills/tvos.md` |
-| Simplify Swift for clarity (behavior-preserving cleanups) | `swift-simplifier` agent — `/axiom:audit swift-simplify` |
+| Simplify Swift for clarity (behavior-preserving cleanups) | `swift-simplifier` agent — `$axiom-command-audit swift-simplify` |
 
 ## Decision Tree
 
@@ -54,10 +56,10 @@ digraph swift {
 3. Drag and drop / copy/paste / ShareLink / Transferable / UTTypes? -> `skills/transferable-ref.md`
 4. Debug deep links / simulator navigation / screenshot automation? -> `skills/deep-link-debugging.md`
 5. tvOS development / Focus Engine / Siri Remote / storage / AVPlayer? -> `skills/tvos.md`
-6. Swift concurrency (async/await, actors, Sendable) -> `/skill axiom-concurrency`
+6. Swift concurrency (async/await, actors, Sendable) -> `$axiom-concurrency`
 7. Swift performance (COW, ARC, generics optimization) -> See axiom-performance (skills/swift-performance.md)
 8. Codable patterns (JSON, CodingKeys, enum serialization) -> See axiom-data (skills/codable.md)
-9. Simplify Swift for clarity (guard/optional cleanups, if/switch expressions, boilerplate)? -> `swift-simplifier` agent (`/axiom:audit swift-simplify`)
+9. Simplify Swift for clarity (guard/optional cleanups, if/switch expressions, boilerplate)? -> `swift-simplifier` agent (`$axiom-command-audit swift-simplify`)
 
 ## Conflict Resolution
 
@@ -107,7 +109,7 @@ digraph swift {
 - Debug-only URL scheme for simulator navigation
 - NavigationPath integration for robust routing
 - State configuration links (error states, empty states)
-- Integration with /axiom:screenshot and simulator-tester agent
+- Integration with $axiom-command-screenshot and simulator-tester agent
 - 60-75% faster iteration with visual verification
 
 **tvOS Development** (`skills/tvos.md`):
@@ -164,7 +166,7 @@ User: "How do I optimize large struct passing?"
 -> Read: `skills/ownership-conventions.md`
 
 User: "I need to fix my async/await code"
--> See `/skill axiom-concurrency`
+-> See `$axiom-concurrency`
 
 User: "Check my code for Swift 6 concurrency issues"
--> See `/skill axiom-concurrency`
+-> See `$axiom-concurrency`
