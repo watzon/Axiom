@@ -1,7 +1,7 @@
 {
   "name": "axiom",
   "version": "27.0.0-beta.18",
-  "description": "Battle-tested Claude Code and Codex skills, agents, and tools for modern xOS (iOS, iPadOS, tvOS, watchOS) development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more",
+  "description": "Battle-tested Claude Code, Codex, and OpenCode v2 skills, agents, and tools for modern xOS (iOS, iPadOS, tvOS, watchOS) development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more",
   "type": "module",
   "pi": {
     "skills": [
@@ -12,8 +12,9 @@
     ]
   },
   "scripts": {
-    "build": "npm run build:codex && npm run build:mcp && npm run build:docs",
+    "build": "npm run build:codex && npm run build:opencode && npm run build:mcp && npm run build:docs",
     "build:codex": "node scripts/build-codex.ts",
+    "build:opencode": "node scripts/build-opencode.ts && npm --prefix axiom-opencode run build",
     "build:mcp": "cd axiom-mcp && pnpm run build:bundle",
     "build:docs": "vitepress build docs",
     "docs:build": "npm run build:docs",
@@ -22,9 +23,11 @@
     "test": "node scripts/pre-deploy.ts --static",
     "test:full": "node scripts/pre-deploy.ts",
     "test:unit": "node --test scripts/*.test.ts",
+    "test:opencode": "npm --prefix axiom-opencode test",
+    "smoke:opencode": "node scripts/smoke-opencode.ts",
     "test:routing": "node scripts/test-routing.ts",
     "check:refs": "node scripts/check-cross-refs.js",
-    "predeploy": "npm run test:unit && npm run build:mcp && node scripts/pre-deploy.ts"
+    "predeploy": "npm run test:unit && npm run build:opencode && npm run test:opencode && npm run build:mcp && node scripts/pre-deploy.ts"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",
@@ -35,6 +38,8 @@
   "keywords": [
     "claude-code",
     "codex",
+    "opencode",
+    "opencode-v2",
     "ios",
     "xcode",
     "plugins",

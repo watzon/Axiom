@@ -24,6 +24,7 @@ const STATS = {
   disciplineSkills: 151,
   referenceSkills: 78,
   diagnosticSkills: 25,
+  routers: 27,
   agents: 40,
   commands: 15,
 };
@@ -36,6 +37,7 @@ describe("docStatValues", () => {
       discipline: 151,
       reference: 78,
       diagnostic: 25,
+      routers: 27,
       agents: 40,
       commands: 15,
     });
@@ -47,6 +49,7 @@ describe("docStatValues", () => {
       discipline: 0,
       reference: 0,
       diagnostic: 0,
+      routers: 0,
       agents: 0,
       commands: 0,
     });
@@ -162,8 +165,8 @@ describe("module config", () => {
     }
   });
 
-  it("lists the seven maintained doc pages with valid spec keys", () => {
-    assert.equal(DOC_STAT_FILES.length, 7);
+  it("lists the eight maintained doc pages with valid spec keys", () => {
+    assert.equal(DOC_STAT_FILES.length, 8);
     for (const { file, markers } of DOC_STAT_FILES) {
       assert.ok(file.startsWith("docs/") && file.endsWith(".md"), `${file} path`);
       for (const key of Object.keys(markers)) {

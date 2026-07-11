@@ -89,3 +89,6 @@ tools/xcprof/xcprof-arm64
 # Beads / Dolt files (added by bd init)
 .beads-credential-key
 __pycache__
+
+# Local OpenCode session state
+.opencode/goals/

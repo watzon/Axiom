@@ -1,6 +1,6 @@
 # Axiom
 
-Battle-tested skills, agents, and tools for modern Apple OS development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more. Supports Claude Code, Codex, and all other popular coding harnesses and AI-savvy IDEs.
+Battle-tested skills, agents, and tools for modern Apple OS development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more. Supports Claude Code, Codex, OpenCode v2, and other popular coding harnesses and AI-savvy IDEs.
 
 ## What is Axiom?
 
@@ -41,6 +41,22 @@ The Codex build includes all 27 domain routers, all 41 specialist agents as
 Codex skills, all 15 command workflows as explicit `$axiom-command-*` skills,
 the Axiom MCP server, and compatible lifecycle hooks. See the
 [Codex setup guide](https://charleswiltgen.github.io/Axiom/start/codex-install).
+
+### OpenCode v2 (native plugin)
+
+Add the package to `opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["axiom-opencode@27.0.0-beta.18"]
+}
+```
+
+The OpenCode build registers all domain routers as native skills, all specialist
+subagents, all `/axiom:*` commands, four bundled CLI tools, and compatible tool
+hooks. See the
+[OpenCode v2 setup guide](https://charleswiltgen.github.io/Axiom/start/opencode-install).
 
 ### MCP (VS Code, Cursor, Gemini CLI, and more)
 

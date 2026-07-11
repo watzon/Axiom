@@ -30,6 +30,22 @@ Use `/plugins` in Codex to open the plugin browser — Axiom should appear as in
 
 For more installation options (project-scoped, team sharing, MCP server), see the [Codex install guide](/start/codex-install).
 
+## Install for OpenCode v2
+
+Add the native package to `opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["axiom-opencode@27.0.0-beta.18"]
+}
+```
+
+This installs Axiom's router skills, specialist subagents, `/axiom:*` commands,
+bundled CLI tools, and compatible hooks. See the
+[OpenCode v2 install guide](/start/opencode-install) for verification and API
+compatibility details.
+
 ### MCP Server (Optional)
 
 Axiom's MCP server lets Codex search across all skills by keyword. Add it with one command:
@@ -70,7 +86,7 @@ Axiom skills route automatically based on iOS-specific keywords in your question
 
 1. **Use specific terms**: "SwiftUI", "build failed", "memory leak", "@MainActor", "SwiftData" trigger routing
 2. **Use `/axiom:ask`** (Claude Code): Explicitly routes your question to the right skill
-3. **Restart**: Reload Claude Code or Codex
+3. **Restart**: Reload Claude Code, Codex, or OpenCode
 
 ### Getting Help
 
@@ -96,6 +112,7 @@ Set it in your shell profile or a project `.envrc`.
 ## Also Available
 
 - **[Codex Plugin](/start/codex-install)** – Native skills for the OpenAI Codex CLI, web app, and IDE extensions
+- **[OpenCode v2 Plugin](/start/opencode-install)** – Native skills, subagents, commands, tools, and hooks for OpenCode
 - **[Pi Coding Agent](/start/pi-install)** – Native skills for the Pi terminal coding agent
 - **[MCP Server](/start/mcp-install)** – Use Axiom in VS Code, Cursor, Gemini CLI, and any MCP-compatible tool
 - **[Xcode Integration](/start/xcode-setup)** – Direct Xcode MCP bridge setup

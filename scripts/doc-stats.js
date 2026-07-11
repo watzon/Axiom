@@ -33,6 +33,7 @@ export function docStatValues(stats) {
     discipline,
     reference,
     diagnostic,
+    routers: stats.routers ?? 0,
     agents: stats.agents ?? 0,
     commands: stats.commands ?? 0,
   };
@@ -50,6 +51,7 @@ export const DOC_STAT_KEYS = Object.keys(docStatValues({}));
  */
 export const DOC_STAT_FILES = [
   { file: "docs/start/install.md", markers: { skills: 1 } },
+  { file: "docs/start/opencode-install.md", markers: { routers: 1, skills: 1, agents: 1, commands: 1 } },
   { file: "docs/start/codex-install.md", markers: { skills: 1, agents: 1, commands: 1 } },
   { file: "docs/start/skill-map.md", markers: { skills: 1, agents: 1, commands: 1 } },
   // index.md states commands + agents twice (category bullets + a Total line).

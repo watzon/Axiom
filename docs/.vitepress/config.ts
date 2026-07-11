@@ -3,7 +3,7 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
 
 export default withMermaid(defineConfig({
   title: 'Axiom',
-  description: 'Battle-tested Claude Code skills, autonomous agents, and tools for Apple platform development',
+  description: 'Battle-tested skills, autonomous agents, and tools for Apple platform development across Claude Code, Codex, and OpenCode',
   base: '/Axiom/',
   srcExclude: [
     '**/public/plugins/**',
@@ -18,13 +18,13 @@ export default withMermaid(defineConfig({
 
   head: [
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'Axiom — Claude Code Agents for iOS Development' }],
-    ['meta', { property: 'og:description', content: 'Battle-tested Claude Code skills, agents, and tools for modern xOS development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more' }],
+    ['meta', { property: 'og:title', content: 'Axiom — AI Coding Agents for Apple Development' }],
+    ['meta', { property: 'og:description', content: 'Battle-tested skills, agents, and tools for modern xOS development across Claude Code, Codex, and OpenCode' }],
     ['meta', { property: 'og:image', content: 'https://charleswiltgen.github.io/Axiom/og-image.png' }],
     ['meta', { property: 'og:url', content: 'https://charleswiltgen.github.io/Axiom/' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'Axiom — Claude Code Agents for iOS Development' }],
-    ['meta', { name: 'twitter:description', content: 'Battle-tested Claude Code skills, agents, and tools for modern xOS development' }],
+    ['meta', { name: 'twitter:title', content: 'Axiom — AI Coding Agents for Apple Development' }],
+    ['meta', { name: 'twitter:description', content: 'Battle-tested skills, agents, and tools for modern xOS development' }],
     ['meta', { name: 'twitter:image', content: 'https://charleswiltgen.github.io/Axiom/og-image.png' }],
   ],
 
@@ -75,6 +75,7 @@ export default withMermaid(defineConfig({
               collapsed: false,
               items: [
                 { text: 'Claude Code', link: '/start/install' },
+                { text: 'OpenCode v2', link: '/start/opencode-install' },
                 { text: 'MCP Server', link: '/start/mcp-install' },
                 { text: 'Codex Plugin', link: '/start/codex-install' },
                 { text: 'Pi Coding Agent', link: '/start/pi-install' },

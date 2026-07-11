@@ -83,22 +83,27 @@ command = "npx"
 args = ["-y", "axiom-mcp"]
 ```
 
-### OpenCode
+### OpenCode v2 (MCP-only)
 
-Add to `opencode.jsonc` in your project root (or `~/.config/opencode/opencode.jsonc` for global):
+For the full native integration, use the [OpenCode v2 plugin](/start/opencode-install).
+To install only the client-neutral MCP server, add this to `opencode.jsonc` in
+your project root (or `~/.config/opencode/opencode.jsonc` for global):
 
-```json
+```jsonc
 {
+  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "axiom": {
-      "type": "local",
-      "command": ["npx", "-y", "axiom-mcp"]
+    "servers": {
+      "axiom": {
+        "type": "local",
+        "command": ["npx", "-y", "axiom-mcp"]
+      }
     }
   }
 }
 ```
 
-Or use the CLI: `opencode mcp add` and follow the prompts.
+Or use the v2 CLI: `opencode2 mcp add axiom -- npx -y axiom-mcp`.
 
 ## Configuration
 
@@ -191,6 +196,7 @@ npx axiom-mcp
 
 ## What's Next
 
+- [OpenCode v2 plugin →](/start/opencode-install) – Add native skills, subagents, commands, tools, and hooks
 - [View all skills →](/skills/) – Browse the complete skill catalog
 - [Agents overview →](/agents/) – See what autonomous agents can do
 - [Example Workflows →](/start/workflows) – Step-by-step guides for common tasks

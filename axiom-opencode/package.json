@@ -1,0 +1,58 @@
+{
+  "name": "axiom-opencode",
+  "version": "27.0.0-beta.18",
+  "description": "First-class Axiom skills, agents, commands, tools, and hooks for OpenCode v2",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "skills",
+    "LICENSE",
+    "README.md",
+    "registry.json"
+  ],
+  "bin": {
+    "xclog": "bin/xclog",
+    "xcsym": "bin/xcsym",
+    "xcui": "bin/xcui",
+    "xcprof": "bin/xcprof"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@opencode-ai/plugin": "0.0.0-next-15347"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-v2",
+    "ios",
+    "swift",
+    "xcode",
+    "plugin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CharlesWiltgen/Axiom.git",
+    "directory": "axiom-opencode"
+  },
+  "homepage": "https://charleswiltgen.github.io/Axiom/",
+  "bugs": "https://github.com/CharlesWiltgen/Axiom/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "tag": "beta"
+  }
+}

@@ -266,6 +266,7 @@ try {
     disciplineSkills: disciplineCount,
     referenceSkills: referenceCount,
     diagnosticSkills: diagnosticCount,
+    routers: suiteCount,
     commands: commandsCount,
     agents: agentsCount
   };
@@ -393,7 +394,43 @@ try {
     });
   }
 
-  // 7. Prepare README.md stats-block update (closes axiom-wz9k).
+  // 7. Prepare axiom-opencode package + lockfile updates. OpenCode installs
+  // npm plugins without running lifecycle scripts, so its published package is
+  // versioned independently but must stay in lockstep with canonical Axiom.
+  const openCodePackagePath = path.join(root, 'axiom-opencode/package.json');
+  if (fs.existsSync(openCodePackagePath)) {
+    let openCodePackage;
+    try {
+      openCodePackage = JSON.parse(fs.readFileSync(openCodePackagePath, 'utf8'));
+    } catch (err) {
+      throw new Error(`Failed to parse axiom-opencode/package.json: ${err.message}`);
+    }
+    openCodePackage.version = version;
+    updates.push({
+      path: openCodePackagePath,
+      content: JSON.stringify(openCodePackage, null, 2) + '\n',
+      label: 'axiom-opencode/package.json'
+    });
+  }
+
+  const openCodeLockPath = path.join(root, 'axiom-opencode/package-lock.json');
+  if (fs.existsSync(openCodeLockPath)) {
+    let openCodeLock;
+    try {
+      openCodeLock = JSON.parse(fs.readFileSync(openCodeLockPath, 'utf8'));
+    } catch (err) {
+      throw new Error(`Failed to parse axiom-opencode/package-lock.json: ${err.message}`);
+    }
+    openCodeLock.version = version;
+    if (openCodeLock.packages?.['']) openCodeLock.packages[''].version = version;
+    updates.push({
+      path: openCodeLockPath,
+      content: JSON.stringify(openCodeLock, null, 2) + '\n',
+      label: 'axiom-opencode/package-lock.json'
+    });
+  }
+
+  // 8. Prepare README.md stats-block update (closes axiom-wz9k).
   // README counts were drifting silently every release because the script
   // updated metadata.txt/stats.json but never touched README. Now the
   // script rewrites the marked block between AXIOM_STATS_BEGIN and
@@ -420,10 +457,14 @@ try {
       `- **${agentsCount} agents** that autonomously scan for issues (memory leaks, concurrency violations, build problems)\n` +
       `- **${commandsCount} commands** for quick audits and diagnostics\n` +
       endMarker;
-    const newReadmeContent =
+    let newReadmeContent =
       readmeContent.slice(0, beginIdx) +
       newStatsBlock +
       readmeContent.slice(endIdx + endMarker.length);
+    newReadmeContent = newReadmeContent.replace(
+      new RegExp(`axiom-opencode@${VERSION_CORE}`, 'g'),
+      `axiom-opencode@${version}`
+    );
     if (newReadmeContent !== readmeContent) {
       updates.push({
         path: readmePath,
@@ -433,7 +474,7 @@ try {
     }
   }
 
-  // 8. Auto-maintain skill/agent/command counts embedded in human-facing docs
+  // 9. Auto-maintain skill/agent/command counts embedded in human-facing docs
   //    (docs/start/*.md, docs/agents/index.md, …) — the same drift class README
   //    hit under axiom-wz9k, generalized. Each maintained number is wrapped in an
   //    invisible <!--ax:KEY-->N<!--/ax--> marker; rewrite it from the live walk.
@@ -454,7 +495,13 @@ try {
         `Restore the markers around its counts, or update its entry in scripts/doc-stats.js.`
       );
     }
-    const { content: rewritten } = applyDocStats(original, docValues);
+    let { content: rewritten } = applyDocStats(original, docValues);
+    if (relPath === 'docs/start/opencode-install.md') {
+      rewritten = rewritten.replace(
+        new RegExp(`axiom-opencode@${VERSION_CORE}`, 'g'),
+        `axiom-opencode@${version}`
+      );
+    }
     if (rewritten !== original) {
       updates.push({ path: docPath, content: rewritten, label: relPath });
     }

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Install OpenCode plugin dependencies
+        run: npm --prefix axiom-opencode ci --ignore-scripts
+
+      - name: Install pinned OpenCode v2 host
+        run: npm install --global @opencode-ai/cli@0.0.0-next-15347
+
+      - name: Build generated OpenCode package
+        run: npm run build:opencode
+
+      - name: Run root unit and static tests
+        run: |
+          npm run test:unit
+          npm test
+
+      - name: Run routing and reference checks
+        run: |
+          npm run test:routing
+          npm run check:refs
+
+      - name: Run OpenCode plugin tests
+        run: npm run test:opencode
+
+      - name: Run OpenCode host smoke test
+        run: npm run smoke:opencode
+
+      - name: Build documentation
+        run: npm run build:docs
+
+      - name: Verify generated artifacts are current
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)" || {
+            git status --short --untracked-files=all
+            exit 1
+          }
+
+      - name: Inspect publishable package
+        run: npm pack ./axiom-opencode --dry-run

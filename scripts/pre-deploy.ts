@@ -477,6 +477,31 @@ if (fs.existsSync(mcpPkgPath)) {
   versions["axiom-mcp/package.json"] = mcpPkg.version;
 }
 
+const rootPkgPath = path.join(root, "package.json");
+if (fs.existsSync(rootPkgPath)) {
+  const rootPkg = JSON.parse(fs.readFileSync(rootPkgPath, "utf8"));
+  versions["package.json"] = rootPkg.version;
+}
+
+const openCodePkgPath = path.join(root, "axiom-opencode/package.json");
+if (fs.existsSync(openCodePkgPath)) {
+  const openCodePkg = JSON.parse(fs.readFileSync(openCodePkgPath, "utf8"));
+  versions["axiom-opencode/package.json"] = openCodePkg.version;
+  const pluginVersion = openCodePkg.dependencies?.["@opencode-ai/plugin"];
+  if (typeof pluginVersion !== "string" || !/^0\.0\.0-next-\d+$/.test(pluginVersion)) {
+    error("opencode", "axiom-opencode must pin an exact @opencode-ai/plugin v2 next build");
+  }
+}
+
+const openCodeLockPath = path.join(root, "axiom-opencode/package-lock.json");
+if (fs.existsSync(openCodeLockPath)) {
+  const openCodeLock = JSON.parse(fs.readFileSync(openCodeLockPath, "utf8"));
+  versions["axiom-opencode/package-lock.json"] = openCodeLock.version;
+  if (openCodeLock.packages?.[""]?.version !== openCodeLock.version) {
+    error("opencode", "axiom-opencode package-lock root package version is out of sync");
+  }
+}
+
 const versionValues = Object.values(versions);
 const allSame = versionValues.every((v) => v === versionValues[0]);
 
