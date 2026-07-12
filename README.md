@@ -1,6 +1,6 @@
 # Axiom
 
-Battle-tested skills, agents, and tools for modern Apple OS development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more. Supports Claude Code, Codex, and all other popular coding harnesses and AI-savvy IDEs.
+Battle-tested skills, agents, and tools for modern Apple OS development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more. Supports Claude Code, Codex, OMP/Pi, and all other popular coding harnesses and AI-savvy IDEs.
 
 ## What is Axiom?
 
@@ -42,17 +42,33 @@ Codex skills, all 15 command workflows as explicit `$axiom-command-*` skills,
 the Axiom MCP server, and compatible lifecycle hooks. See the
 [Codex setup guide](https://charleswiltgen.github.io/Axiom/start/codex-install).
 
+### OMP / Pi (first-class plugin package)
+
+From a local checkout (after `npm run build:omp`):
+
+```bash
+omp plugin link ./axiom-omp
+```
+
+That links the generated package — 27 skill routers, 41 agents, 15 commands,
+and the runtime extension (commands + session/tool hooks). Reload plugins or
+restart OMP/Pi so the link is picked up. See the
+[Pi / OMP setup guide](https://charleswiltgen.github.io/Axiom/start/pi-install).
+
 ### MCP (VS Code, Cursor, Gemini CLI, and more)
 
 See the [MCP setup guide](https://charleswiltgen.github.io/Axiom/start/mcp-install).
 
-### Pi (terminal coding agent)
+### Pi (skills + extension via `pi install`)
 
 ```
 pi install git:github.com/CharlesWiltgen/Axiom
 ```
 
-One command installs the skills plus the `/axiom-*` commands and hooks. See the [Pi setup guide](https://charleswiltgen.github.io/Axiom/start/pi-install).
+One command installs the skills plus the `/axiom-*` commands and hooks from the
+repo's `pi` manifest. Prefer `omp plugin link ./axiom-omp` when you want the
+self-contained generated package (agents included). See the
+[Pi setup guide](https://charleswiltgen.github.io/Axiom/start/pi-install).
 
 ### Xcode (Claude Agent / Codex)
 

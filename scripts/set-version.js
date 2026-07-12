@@ -329,6 +329,117 @@ try {
     label: '.claude-plugin/marketplace.json'
   });
 
+  // 2b. OMP marketplace + generated package version lockstep.
+  //     Keep every version-bearing OMP artifact consistent when present:
+  //     marketplace catalog, package.json, package-lock root/package entry,
+  //     .claude-plugin/plugin.json, and README version line. Never leave a
+  //     partially updated OMP tree (e.g. package bumped but lock/plugin stale).
+  const ompMarketplacePath = path.join(root, '.omp-plugin/marketplace.json');
+  if (fs.existsSync(ompMarketplacePath)) {
+    let ompMarketplace;
+    try {
+      ompMarketplace = JSON.parse(fs.readFileSync(ompMarketplacePath, 'utf8'));
+    } catch (err) {
+      throw new Error(`Failed to parse .omp-plugin/marketplace.json: ${err.message}`);
+    }
+    const ompPlugin = ompMarketplace.plugins?.find(p => p.name === 'axiom');
+    if (!ompPlugin) {
+      throw new Error('axiom plugin not found in .omp-plugin/marketplace.json');
+    }
+    ompPlugin.version = version;
+    updates.push({
+      path: ompMarketplacePath,
+      content: JSON.stringify(ompMarketplace, null, 2) + '\n',
+      label: '.omp-plugin/marketplace.json'
+    });
+  }
+
+  const ompPackagePath = path.join(root, 'axiom-omp/package.json');
+  const ompLockPath = path.join(root, 'axiom-omp/package-lock.json');
+  const ompPluginManifestPath = path.join(root, 'axiom-omp/.claude-plugin/plugin.json');
+  const ompReadmePath = path.join(root, 'axiom-omp/README.md');
+  const ompTreePresent =
+    fs.existsSync(ompPackagePath) ||
+    fs.existsSync(ompLockPath) ||
+    fs.existsSync(ompPluginManifestPath) ||
+    fs.existsSync(ompReadmePath);
+
+  if (ompTreePresent) {
+    // package.json is the root of the generated tree — required if any sibling
+    // version artifact exists so we never bump only lock/plugin/README.
+    if (!fs.existsSync(ompPackagePath)) {
+      throw new Error(
+        'OMP version artifacts exist but axiom-omp/package.json is missing — run: npm run build:omp'
+      );
+    }
+
+    let ompPackage;
+    try {
+      ompPackage = JSON.parse(fs.readFileSync(ompPackagePath, 'utf8'));
+    } catch (err) {
+      throw new Error(`Failed to parse axiom-omp/package.json: ${err.message}`);
+    }
+    ompPackage.version = version;
+    updates.push({
+      path: ompPackagePath,
+      content: JSON.stringify(ompPackage, null, 2) + '\n',
+      label: 'axiom-omp/package.json'
+    });
+
+    if (fs.existsSync(ompLockPath)) {
+      let ompLock;
+      try {
+        ompLock = JSON.parse(fs.readFileSync(ompLockPath, 'utf8'));
+      } catch (err) {
+        throw new Error(`Failed to parse axiom-omp/package-lock.json: ${err.message}`);
+      }
+      ompLock.version = version;
+      if (ompLock.packages && typeof ompLock.packages === 'object') {
+        if (!ompLock.packages[''] || typeof ompLock.packages[''] !== 'object') {
+          ompLock.packages[''] = { name: ompPackage.name || 'axiom-omp', version };
+        } else {
+          ompLock.packages[''].version = version;
+        }
+      }
+      updates.push({
+        path: ompLockPath,
+        content: JSON.stringify(ompLock, null, 2) + '\n',
+        label: 'axiom-omp/package-lock.json'
+      });
+    }
+
+    if (fs.existsSync(ompPluginManifestPath)) {
+      let ompPluginManifest;
+      try {
+        ompPluginManifest = JSON.parse(fs.readFileSync(ompPluginManifestPath, 'utf8'));
+      } catch (err) {
+        throw new Error(`Failed to parse axiom-omp/.claude-plugin/plugin.json: ${err.message}`);
+      }
+      ompPluginManifest.version = version;
+      updates.push({
+        path: ompPluginManifestPath,
+        content: JSON.stringify(ompPluginManifest, null, 2) + '\n',
+        label: 'axiom-omp/.claude-plugin/plugin.json'
+      });
+    }
+
+    if (fs.existsSync(ompReadmePath)) {
+      let ompReadme = fs.readFileSync(ompReadmePath, 'utf8');
+      // Generated README prints the package version in a backticked token under
+      // ## Version (e.g. `27.0.0-beta.18`). Replace every matching bare version
+      // token so a partial bump cannot leave README stale.
+      const readmeVersionRe = new RegExp(`\`${VERSION_CORE}\``, 'g');
+      const nextReadme = ompReadme.replace(readmeVersionRe, `\`${version}\``);
+      if (nextReadme !== ompReadme) {
+        updates.push({
+          path: ompReadmePath,
+          content: nextReadme,
+          label: 'axiom-omp/README.md'
+        });
+      }
+    }
+  }
+
   // 3. Prepare VitePress config.ts update
   const configPath = path.join(root, 'docs/.vitepress/config.ts');
   if (!fs.existsSync(configPath)) {

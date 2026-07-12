@@ -100,6 +100,220 @@ function gitDirtySet(cwd: string): { gitAvailable: boolean; dirty: Set<string> }
   }
 }
 
+/** Repo-relative path with forward slashes (git path form). */
+function toRepoRel(absOrRel: string): string {
+  const rel = path.isAbsolute(absOrRel) ? path.relative(root, absOrRel) : absOrRel;
+  return rel.split(path.sep).join("/");
+}
+
+/**
+ * Resolve a relative import from `fromRel` to an on-disk file under the repo.
+ * Only local (./ / ../) imports are considered — package imports are ignored.
+ */
+function resolveLocalImport(fromRel: string, spec: string): string | null {
+  if (!spec.startsWith(".")) return null;
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromRel), spec));
+  const candidates = [base, `${base}.ts`, `${base}.js`, path.posix.join(base, "index.ts")];
+  for (const candidate of candidates) {
+    const abs = path.join(root, candidate);
+    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Walk local TS/JS imports starting at `entryRel` (repo-relative). Returns the
+ * entry plus every reachable local module. Used to require runtime source is
+ * Git-tracked for marketplace/git installs.
+ */
+function collectLocalModuleFiles(entryRel: string): string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const queue = [toRepoRel(entryRel)];
+  while (queue.length) {
+    const rel = queue.pop()!;
+    if (seen.has(rel)) continue;
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) continue;
+    seen.add(rel);
+    found.push(rel);
+    if (!/\.(ts|js|mts|cts|mjs|cjs)$/.test(rel)) continue;
+    const text = fs.readFileSync(abs, "utf8");
+    for (const match of text.matchAll(
+      /(?:import|export)(?:\s+[^'";]*?\s+|\s+)from\s+["'](\.[^"']+)["']|import\s+["'](\.[^"']+)["']/g,
+    )) {
+      const spec = match[1] || match[2];
+      if (!spec) continue;
+      const resolved = resolveLocalImport(rel, spec);
+      if (resolved) queue.push(resolved);
+    }
+  }
+  return found;
+}
+
+/** Recursively list files under `dirAbs` as repo-relative paths. */
+function listRepoFiles(dirAbs: string): string[] {
+  if (!fs.existsSync(dirAbs)) return [];
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === ".DS_Store") continue;
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile()) out.push(toRepoRel(full));
+    }
+  };
+  walk(dirAbs);
+  return out;
+}
+
+/**
+ * Complete OMP marketplace source tree that must be Git-tracked for
+ * catalog/git installs: marketplace catalog, package + plugin manifests,
+ * runtime entry modules and their local imports, skills, agents, commands,
+ * and binaries. Only paths that currently exist on disk are returned.
+ */
+function collectOmpMarketplaceSourcePaths(): string[] {
+  const paths = new Set<string>();
+  const catalog = ".omp-plugin/marketplace.json";
+  if (fs.existsSync(path.join(root, catalog))) paths.add(catalog);
+
+  const ompDir = path.join(root, "axiom-omp");
+  if (!fs.existsSync(ompDir)) return [...paths].sort();
+
+  for (const rel of [
+    "axiom-omp/package.json",
+    "axiom-omp/package-lock.json",
+    "axiom-omp/.claude-plugin/plugin.json",
+    "axiom-omp/README.md",
+    "axiom-omp/LICENSE",
+  ]) {
+    if (fs.existsSync(path.join(root, rel))) paths.add(rel);
+  }
+
+  // Runtime extensions declared by the generated package + local imports.
+  const pkgPath = path.join(ompDir, "package.json");
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
+        omp?: { extensions?: string[] };
+        pi?: { extensions?: string[] };
+      };
+      const entries = [...(pkg.omp?.extensions ?? []), ...(pkg.pi?.extensions ?? [])];
+      for (const entry of entries) {
+        if (typeof entry !== "string" || !entry) continue;
+        const entryRel = toRepoRel(path.join("axiom-omp", entry.replace(/^\.\//, "")));
+        for (const mod of collectLocalModuleFiles(entryRel)) paths.add(mod);
+      }
+    } catch {
+      // Parse failures are reported by the version/fidelity checks.
+    }
+  }
+
+  for (const sub of ["skills", "agents", "commands", "bin", "src"]) {
+    for (const rel of listRepoFiles(path.join(ompDir, sub))) paths.add(rel);
+  }
+
+  return [...paths].sort();
+}
+
+function isGitTracked(relPath: string): boolean {
+  try {
+    execSync(`git ls-files --error-unmatch -- "${relPath}"`, {
+      cwd: root,
+      stdio: "pipe",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Fail when any on-disk OMP marketplace source path is not in the Git index.
+ * Staged (but uncommitted) paths count as tracked so a normal pre-commit gate
+ * can pass; purely untracked worktree files do not.
+ */
+function requireOmpMarketplaceSourceTracked(
+  check: string,
+  gitAvailable: boolean,
+): void {
+  if (!gitAvailable) return;
+  const required = collectOmpMarketplaceSourcePaths();
+  if (required.length === 0) return;
+  const missing = required.filter((rel) => !isGitTracked(rel));
+  if (missing.length > 0) {
+    error(
+      check,
+      `OMP marketplace source is not fully Git-tracked (${missing.length} path(s)). ` +
+        `Commit/stage the complete axiom-omp tree + .omp-plugin catalog ` +
+        `(manifest, plugin manifest, runtime modules/imports, skills, agents, commands, binaries). ` +
+        `Examples: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? "…" : ""}`,
+    );
+  } else {
+    console.log(
+      `  ✓ OMP marketplace source is Git-tracked (${required.length} paths; staged or committed)`,
+    );
+  }
+}
+
+/**
+ * After a deterministic OMP rebuild, the worktree must match the index for
+ * axiom-omp/ and the marketplace catalog. Staged content is the pre-commit
+ * baseline; unstaged drift or new untracked ship files fail the gate.
+ */
+function assertOmpArtifactsMatchIndex(
+  check: string,
+  gitAvailable: boolean,
+): void {
+  if (!gitAvailable) return;
+
+  // New files emitted by the rebuild must also be tracked.
+  requireOmpMarketplaceSourceTracked(check, gitAvailable);
+
+  let changed = "";
+  try {
+    changed = execSync(
+      "git -c core.quotepath=false diff --name-only -- axiom-omp .omp-plugin/marketplace.json",
+      { cwd: root, encoding: "utf8", stdio: "pipe" },
+    ).trim();
+  } catch {
+    changed = "";
+  }
+
+  let untracked = "";
+  try {
+    untracked = execSync(
+      "git -c core.quotepath=false ls-files --others --exclude-standard -- axiom-omp .omp-plugin",
+      { cwd: root, encoding: "utf8", stdio: "pipe" },
+    ).trim();
+  } catch {
+    untracked = "";
+  }
+
+  if (!changed && !untracked) {
+    console.log(
+      "  ✓ Generated OMP/catalog matches staged/committed artifacts after rebuild",
+    );
+    return;
+  }
+
+  const parts: string[] = [];
+  if (changed) {
+    parts.push(
+      `differs from index:\n    ${changed.split("\n").join("\n    ")}`,
+    );
+  }
+  if (untracked) {
+    parts.push(`untracked:\n    ${untracked.split("\n").join("\n    ")}`);
+  }
+  error(
+    check,
+    `generated OMP/catalog differs from staged/committed artifacts after rebuild — ${parts.join("; ")}. ` +
+      `Run: npm run build:omp, then stage the complete axiom-omp tree and .omp-plugin/marketplace.json`,
+  );
+}
+
 interface Frontmatter {
   [key: string]: string;
 }
@@ -475,6 +689,121 @@ const mcpPkgPath = path.join(root, "axiom-mcp/package.json");
 if (fs.existsSync(mcpPkgPath)) {
   const mcpPkg = JSON.parse(fs.readFileSync(mcpPkgPath, "utf8"));
   versions["axiom-mcp/package.json"] = mcpPkg.version;
+}
+
+// Root package version is part of the lockstep release contract (pi/omp
+// install surface). Missing or drifted root version must fail the static gate.
+const rootPackagePath = path.join(root, "package.json");
+if (!fs.existsSync(rootPackagePath)) {
+  error("version", "root package.json not found — cannot verify release version");
+} else {
+  try {
+    const rootPkg = JSON.parse(fs.readFileSync(rootPackagePath, "utf8")) as {
+      version?: string;
+    };
+    if (rootPkg.version) versions["package.json"] = rootPkg.version;
+    else error("version", "root package.json is missing version");
+  } catch (e: unknown) {
+    error("version", `root package.json parse error: ${(e as Error).message}`);
+  }
+}
+
+// OMP marketplace version is required (not optional). An absent catalog or
+// unversioned axiom entry is a release-gate failure, not a soft warning.
+const ompMarketplacePath = path.join(root, ".omp-plugin/marketplace.json");
+if (!fs.existsSync(ompMarketplacePath)) {
+  error(
+    "version",
+    "missing .omp-plugin/marketplace.json — required OMP marketplace version unavailable",
+  );
+} else {
+  try {
+    const ompMarketplace = JSON.parse(
+      fs.readFileSync(ompMarketplacePath, "utf8"),
+    ) as MarketplaceManifest;
+    const ompPlugin = ompMarketplace.plugins?.find((p) => p.name === "axiom");
+    if (ompPlugin?.version) {
+      versions[".omp-plugin/marketplace.json"] = ompPlugin.version;
+    } else {
+      error(
+        "version",
+        "axiom plugin not found (or unversioned) in .omp-plugin/marketplace.json — marketplace version is required",
+      );
+    }
+  } catch (e: unknown) {
+    error("version", `.omp-plugin/marketplace.json parse error: ${(e as Error).message}`);
+  }
+}
+
+const ompPkgPath = path.join(root, "axiom-omp/package.json");
+const ompPackagePresent = fs.existsSync(ompPkgPath);
+if (ompPackagePresent) {
+  try {
+    const ompPkg = JSON.parse(fs.readFileSync(ompPkgPath, "utf8")) as {
+      version?: string;
+    };
+    if (ompPkg.version) versions["axiom-omp/package.json"] = ompPkg.version;
+    else error("version", "axiom-omp/package.json is missing version");
+  } catch (e: unknown) {
+    error("version", `axiom-omp/package.json parse error: ${(e as Error).message}`);
+  }
+}
+
+// Generated OMP plugin manifest version (marketplace-facing identity).
+// Required whenever the generated package is present — partial OMP trees fail.
+const ompPluginManifestPath = path.join(
+  root,
+  "axiom-omp/.claude-plugin/plugin.json",
+);
+if (ompPackagePresent && !fs.existsSync(ompPluginManifestPath)) {
+  error(
+    "version",
+    "axiom-omp/.claude-plugin/plugin.json missing while package.json exists — OMP version surface incomplete",
+  );
+} else if (fs.existsSync(ompPluginManifestPath)) {
+  try {
+    const ompPluginManifest = JSON.parse(
+      fs.readFileSync(ompPluginManifestPath, "utf8"),
+    ) as { version?: string };
+    if (ompPluginManifest.version) {
+      versions["axiom-omp/.claude-plugin/plugin.json"] = ompPluginManifest.version;
+    } else {
+      error("version", "axiom-omp/.claude-plugin/plugin.json is missing version");
+    }
+  } catch (e: unknown) {
+    error(
+      "version",
+      `axiom-omp/.claude-plugin/plugin.json parse error: ${(e as Error).message}`,
+    );
+  }
+}
+
+// Generated package-lock version, when the package elects to ship a lockfile.
+// A linked source plugin does not require one; if present, both root versions
+// must remain in lockstep with the canonical release version.
+const ompLockPath = path.join(root, "axiom-omp/package-lock.json");
+if (fs.existsSync(ompLockPath)) {
+  try {
+    const ompLock = JSON.parse(fs.readFileSync(ompLockPath, "utf8")) as {
+      version?: string;
+      packages?: Record<string, { version?: string }>;
+    };
+    const lockRootVersion = ompLock.version ?? ompLock.packages?.[""]?.version;
+    if (lockRootVersion) {
+      versions["axiom-omp/package-lock.json"] = lockRootVersion;
+      const nested = ompLock.packages?.[""]?.version;
+      if (nested && nested !== lockRootVersion) {
+        error(
+          "version",
+          `axiom-omp/package-lock.json root version ${lockRootVersion} != packages[""].version ${nested}`,
+        );
+      }
+    } else {
+      error("version", "axiom-omp/package-lock.json is missing root version");
+    }
+  } catch (e: unknown) {
+    error("version", `axiom-omp/package-lock.json parse error: ${(e as Error).message}`);
+  }
 }
 
 const versionValues = Object.values(versions);
@@ -1737,6 +2066,387 @@ heading("12m. Codex Marketplace Manifest");
   }
 }
 
+// ── 12n. OMP Variant Staleness ──
+
+// The OMP/Pi first-class package (axiom-omp) is rebuilt from skills + agents +
+// commands + the axiom-pi runtime (npm run build:omp). Same hybrid as 12b/12f:
+// mtime pre-filter, then git dirty confirmation. Missing output is an error —
+// the package is part of the release surface (omp plugin link / marketplace).
+heading("12n. OMP Variant Staleness");
+{
+  const ompStamp = path.join(root, "axiom-omp/package.json");
+  if (!fs.existsSync(ompStamp)) {
+    error(
+      "omp-staleness",
+      "OMP package not found at axiom-omp/package.json — build with: npm run build:omp",
+    );
+  } else {
+    const ompMtime = fs.statSync(ompStamp).mtimeMs;
+    const newerFiles: string[] = [];
+    const ompSourceDirs = [
+      path.join(pluginDir, "skills"),
+      path.join(pluginDir, "agents"),
+      path.join(pluginDir, "commands"),
+      path.join(root, "axiom-pi/src"),
+    ];
+    for (const dir of ompSourceDirs) {
+      if (!fs.existsSync(dir)) continue;
+      const walk = (d: string) => {
+        for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+          const full = path.join(d, entry.name);
+          if (entry.isDirectory()) walk(full);
+          else if (
+            (entry.name.endsWith(".md") || entry.name.endsWith(".ts")) &&
+            fs.statSync(full).mtimeMs > ompMtime
+          ) {
+            newerFiles.push(path.relative(root, full));
+          }
+        }
+      };
+      walk(dir);
+    }
+    const dirtyFiles = newerFiles.filter((f) => gitStatus.dirty.has(f));
+    const verdict = resolveStaleness({
+      newerFiles,
+      dirtyFiles,
+      gitAvailable: gitStatus.gitAvailable,
+    });
+    if (verdict.stale) {
+      error(
+        "omp-staleness",
+        `OMP package is stale — ${verdict.reason}. Run: npm run build:omp`,
+      );
+    } else {
+      console.log(
+        `  ✓ OMP package is up-to-date with source files${newerFiles.length ? ` (${verdict.reason})` : ""}`,
+      );
+    }
+  }
+}
+
+// ── 12o. OMP Marketplace Manifest ──
+
+// OMP discovers plugins from a marketplace at `.omp-plugin/marketplace.json`
+// (preferred) pointing at the generated package. Without it the OMP variant
+// builds but is not catalog-installable. Keep present and in sync with
+// axiom-omp (sibling to Codex 12m).
+heading("12o. OMP Marketplace Manifest");
+{
+  const mfPath = path.join(root, ".omp-plugin/marketplace.json");
+  if (!fs.existsSync(mfPath)) {
+    error(
+      "omp-marketplace",
+      "missing .omp-plugin/marketplace.json — OMP users cannot install axiom-omp from the marketplace catalog",
+    );
+  } else {
+    type OmpMarketplacePlugin = {
+      name?: string;
+      version?: string;
+      source?: string | { path?: string; source?: string };
+      description?: string;
+      author?: { name?: string };
+    };
+    type OmpMarketplace = {
+      name?: string;
+      owner?: { name?: string };
+      plugins?: OmpMarketplacePlugin[];
+    };
+    let mf: OmpMarketplace | undefined;
+    try {
+      mf = JSON.parse(fs.readFileSync(mfPath, "utf8")) as OmpMarketplace;
+    } catch (e: unknown) {
+      error("omp-marketplace", `.omp-plugin/marketplace.json is not valid JSON: ${(e as Error).message}`);
+    }
+    if (mf) {
+      if (!mf.name) {
+        error("omp-marketplace", "marketplace is missing top-level name");
+      }
+      if (!mf.owner?.name) {
+        error("omp-marketplace", "marketplace is missing owner.name");
+      }
+      const plugins = Array.isArray(mf.plugins) ? mf.plugins : [];
+      const entry = plugins.find((p) => p?.name === "axiom");
+      if (!entry) {
+        const names = plugins.map((p) => p?.name).filter(Boolean).join(", ") || "none";
+        error("omp-marketplace", `marketplace.json lists no plugin named "axiom" (found: ${names})`);
+      } else {
+        const rawSource = entry.source;
+        const srcPath =
+          typeof rawSource === "string"
+            ? rawSource
+            : typeof rawSource?.path === "string"
+              ? rawSource.path
+              : undefined;
+        if (!srcPath) {
+          error("omp-marketplace", "axiom plugin entry has no source path");
+        } else {
+          const resolvedPkg = path.join(root, srcPath, "package.json");
+          if (!fs.existsSync(resolvedPkg)) {
+            error(
+              "omp-marketplace",
+              `source "${srcPath}" does not resolve to a package (no package.json). Run: npm run build:omp`,
+            );
+          } else {
+            // Prefer a direct ./axiom-omp path so docs and link commands stay honest.
+            const normalized = srcPath.replace(/^\.\//, "").replace(/\/$/, "");
+            if (normalized !== "axiom-omp") {
+              warn(
+                "omp-marketplace",
+                `axiom source is "${srcPath}" (expected ./axiom-omp) — install docs may need updating`,
+              );
+            }
+            // Marketplace entry version is required (not optional). Missing
+            // version is a release-gate error; present version must match the
+            // canonical Claude Code version.
+            if (!entry.version) {
+              error(
+                "omp-marketplace",
+                'axiom plugin entry is missing required "version"',
+              );
+            } else if (claudeCode?.version && entry.version !== claudeCode.version) {
+              error(
+                "omp-marketplace",
+                `OMP marketplace version ${entry.version} != Claude Code version ${claudeCode.version}`,
+              );
+            } else {
+              console.log(
+                `  ✓ OMP marketplace points axiom → ${srcPath} (v${entry.version})`,
+              );
+            }
+          }
+        }
+      }
+    }
+    // GitHub/marketplace clones the committed tree. The catalog alone is not
+    // enough — the complete axiom-omp marketplace source (manifest, plugin
+    // manifest, runtime modules/imports, skills, agents, commands, binaries)
+    // must be Git-tracked. Staged paths count so a normal pre-commit gate can
+    // pass; untracked trees fail both static and full gates.
+    requireOmpMarketplaceSourceTracked(
+      "omp-marketplace",
+      gitStatus.gitAvailable,
+    );
+  }
+}
+
+// ── 12p. OMP Package Fidelity (static) ──
+
+// Independent of the build step: when axiom-omp exists, assert layout counts,
+// extension source presence, binary parity, and that agent frontmatter has been
+// stripped of Claude-only keys (model/color/hooks; skills → autoloadSkills).
+heading("12p. OMP Package Fidelity");
+{
+  const ompDir = path.join(root, "axiom-omp");
+  const ompPkgPathLocal = path.join(ompDir, "package.json");
+  if (!fs.existsSync(ompPkgPathLocal)) {
+    error("omp-fidelity", "axiom-omp/package.json missing — run: npm run build:omp");
+  } else {
+    type OmpPkg = {
+      name?: string;
+      version?: string;
+      omp?: { extensions?: string[]; skills?: string[] };
+      pi?: { extensions?: string[]; skills?: string[] };
+    };
+    let ompPkg: OmpPkg | undefined;
+    try {
+      ompPkg = JSON.parse(fs.readFileSync(ompPkgPathLocal, "utf8")) as OmpPkg;
+    } catch (e: unknown) {
+      error("omp-fidelity", `axiom-omp/package.json is not valid JSON: ${(e as Error).message}`);
+    }
+    if (ompPkg) {
+      if (claudeCode?.version && ompPkg.version !== claudeCode.version) {
+        error(
+          "omp-fidelity",
+          `OMP package version ${ompPkg.version} != Claude Code version ${claudeCode.version}`,
+        );
+      }
+      const extPaths = [
+        ...(ompPkg.omp?.extensions ?? []),
+        ...(ompPkg.pi?.extensions ?? []),
+      ];
+      if (extPaths.length === 0) {
+        error("omp-fidelity", "axiom-omp package.json declares no omp.extensions or pi.extensions");
+      }
+      for (const rel of extPaths) {
+        const abs = path.join(ompDir, rel);
+        if (!fs.existsSync(abs)) {
+          error("omp-fidelity", `extension source does not resolve: ${rel}`);
+        }
+      }
+      if (extPaths.length > 0 && extPaths.every((rel) => fs.existsSync(path.join(ompDir, rel)))) {
+        console.log(`  ✓ OMP extension source present (${extPaths.join(", ")})`);
+      }
+
+      // Root package.json omp.extensions must also resolve (monorepo link path).
+      try {
+        const rootPkg = JSON.parse(
+          fs.readFileSync(path.join(root, "package.json"), "utf8"),
+        ) as { omp?: { extensions?: string[] } };
+        const rootExts = rootPkg.omp?.extensions ?? [];
+        if (rootExts.length === 0) {
+          error(
+            "omp-manifest",
+            "root package.json has no `omp.extensions` — monorepo OMP link path won't load the runtime",
+          );
+        }
+        for (const rel of rootExts) {
+          if (!fs.existsSync(path.join(root, rel))) {
+            error("omp-manifest", `root omp.extensions path does not resolve: ${rel}`);
+          }
+        }
+        if (rootExts.length > 0 && rootExts.every((rel) => fs.existsSync(path.join(root, rel)))) {
+          console.log(`  ✓ Root omp.extensions paths resolve (${rootExts.join(", ")})`);
+        }
+      } catch (e: unknown) {
+        error("omp-manifest", `could not parse root package.json for omp manifest: ${(e as Error).message}`);
+      }
+
+      const ompSkillsDir = path.join(ompDir, "skills");
+      const ompAgentsDir = path.join(ompDir, "agents");
+      const ompCommandsDir = path.join(ompDir, "commands");
+
+      const sourceRouterNames = fs.existsSync(path.join(pluginDir, "skills"))
+        ? fs
+            .readdirSync(path.join(pluginDir, "skills"), { withFileTypes: true })
+            .filter(
+              (d: fs.Dirent) =>
+                d.isDirectory() &&
+                fs.existsSync(path.join(pluginDir, "skills", d.name, "SKILL.md")),
+            )
+            .map((d: fs.Dirent) => d.name)
+        : [];
+      const sourceAgentsDir = path.join(pluginDir, "agents");
+      const sourceAgentCount = fs.existsSync(sourceAgentsDir)
+        ? fs
+            .readdirSync(sourceAgentsDir)
+            .filter((f: string) => f.endsWith(".md"))
+            .filter((f: string) =>
+              isEmittableAgent(
+                parseFrontmatter(fs.readFileSync(path.join(sourceAgentsDir, f), "utf8")),
+              ),
+            ).length
+        : 0;
+      const sourceCommandsDir = path.join(pluginDir, "commands");
+      const sourceCommandCount = fs.existsSync(sourceCommandsDir)
+        ? fs.readdirSync(sourceCommandsDir).filter((f: string) => f.endsWith(".md")).length
+        : 0;
+
+      const ompSkillCount = fs.existsSync(ompSkillsDir)
+        ? fs
+            .readdirSync(ompSkillsDir, { withFileTypes: true })
+            .filter(
+              (d: fs.Dirent) =>
+                d.isDirectory() &&
+                fs.existsSync(path.join(ompSkillsDir, d.name, "SKILL.md")),
+            ).length
+        : 0;
+      const ompAgentFiles = fs.existsSync(ompAgentsDir)
+        ? fs.readdirSync(ompAgentsDir).filter((f: string) => f.endsWith(".md"))
+        : [];
+      const ompCommandCount = fs.existsSync(ompCommandsDir)
+        ? fs.readdirSync(ompCommandsDir).filter((f: string) => f.endsWith(".md")).length
+        : 0;
+
+      if (ompSkillCount !== sourceRouterNames.length) {
+        error(
+          "omp-fidelity",
+          `OMP has ${ompSkillCount} skill routers, expected ${sourceRouterNames.length}. Run: npm run build:omp`,
+        );
+      } else {
+        console.log(`  ✓ OMP skill router count matches source (${ompSkillCount})`);
+      }
+      if (ompAgentFiles.length !== sourceAgentCount) {
+        error(
+          "omp-fidelity",
+          `OMP has ${ompAgentFiles.length} agents, expected ${sourceAgentCount}. Run: npm run build:omp`,
+        );
+      } else {
+        console.log(`  ✓ OMP agent count matches source (${ompAgentFiles.length})`);
+      }
+      if (ompCommandCount !== sourceCommandCount) {
+        error(
+          "omp-fidelity",
+          `OMP has ${ompCommandCount} commands, expected ${sourceCommandCount}. Run: npm run build:omp`,
+        );
+      } else {
+        console.log(`  ✓ OMP command count matches source (${ompCommandCount})`);
+      }
+
+      // Claude-only agent frontmatter must not ship: model, color, hooks.
+      // skills: is Claude-only too — OMP uses autoloadSkills.
+      const claudeOnlyAgentKeys = ["model", "color", "hooks", "skills"] as const;
+      const claudeOnlyHits: string[] = [];
+      for (const file of ompAgentFiles) {
+        const text = fs.readFileSync(path.join(ompAgentsDir, file), "utf8");
+        const fm = parseFrontmatter(text);
+        if (!fm) {
+          error("omp-fidelity", `OMP agent missing frontmatter: ${file}`);
+          continue;
+        }
+        if (!fm.name || !fm.description) {
+          error("omp-fidelity", `OMP agent ${file} missing required name/description`);
+        }
+        for (const key of claudeOnlyAgentKeys) {
+          // parseFrontmatter only captures scalar `key: value` lines; block keys
+          // like `hooks:` / `skills:` still appear as bare `key:` lines — scan both.
+          if (fm[key] !== undefined || new RegExp(`^${key}:\\s*$`, "m").test(text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "")) {
+            claudeOnlyHits.push(`${file}:${key}`);
+          }
+        }
+        // tools must be lowercase when present (OMP task-agent convention).
+        // Scope to the tools: list only — autoloadSkills may keep original names.
+        const fmBody = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+        const toolsSection = fmBody.match(/^tools:\s*\n((?:[ \t]+-[ \t]+\S.*\n?)*)/m)?.[1] ?? "";
+        for (const line of toolsSection.split("\n")) {
+          const m = line.match(/^\s+-\s+(\S+)/);
+          if (!m) continue;
+          const tool = m[1];
+          if (tool !== tool.toLowerCase()) {
+            error("omp-fidelity", `OMP agent ${file} has non-lowercase tool: ${tool}`);
+          }
+        }
+      }
+      if (claudeOnlyHits.length) {
+        error(
+          "omp-fidelity",
+          `OMP agents retain Claude-only frontmatter (${claudeOnlyHits.length}): ${claudeOnlyHits.slice(0, 8).join(", ")}${claudeOnlyHits.length > 8 ? "…" : ""}`,
+        );
+      } else if (ompAgentFiles.length) {
+        console.log("  ✓ OMP agents have no Claude-only frontmatter (model/color/hooks/skills)");
+      }
+
+      const sourceBinDir = path.join(pluginDir, "bin");
+      const ompBinDir = path.join(ompDir, "bin");
+      const sourceBinaries = fs.existsSync(sourceBinDir)
+        ? fs
+            .readdirSync(sourceBinDir)
+            .filter((file: string) => fs.statSync(path.join(sourceBinDir, file)).isFile())
+        : [];
+      const missingBinaries = sourceBinaries.filter(
+        (file: string) => !fs.existsSync(path.join(ompBinDir, file)),
+      );
+      const driftedBinaries = sourceBinaries.filter((file: string) => {
+        const target = path.join(ompBinDir, file);
+        return (
+          fs.existsSync(target) &&
+          !fs.readFileSync(path.join(sourceBinDir, file)).equals(fs.readFileSync(target))
+        );
+      });
+      if (missingBinaries.length || driftedBinaries.length) {
+        error(
+          "omp-fidelity",
+          `OMP binary parity failed (missing: ${missingBinaries.join(", ") || "none"}; drifted: ${driftedBinaries.join(", ") || "none"})`,
+        );
+      } else {
+        console.log(`  ✓ OMP package ships all ${sourceBinaries.length} Axiom binaries`);
+      }
+    }
+    // Same Git-tracked requirement as 12o: static fidelity must not pass on an
+    // untracked worktree-only package (marketplace source would be missing on clone).
+    requireOmpMarketplaceSourceTracked("omp-fidelity", gitStatus.gitAvailable);
+  }
+}
+
 // ── Phase 1 Summary ──
 
 heading("Phase 1 Summary (Static)");
@@ -2156,6 +2866,229 @@ heading("17. axiom-pi Extension Tests");
   console.log("  ✓ axiom-pi tests pass + typecheck clean");
 }
 
+// Step 18: the axiom-omp first-class OMP package (skills + agents + commands +
+// runtime extension) is generated by build:omp. Rebuild, then re-check version,
+// layout counts, extension source, binary parity, and run the package's own
+// npm test + typecheck (mirrors step 17 for axiom-pi).
+heading("18. OMP Plugin Build + Validation");
+{
+  const ompDir = path.join(root, "axiom-omp");
+  try {
+    execSync("npm run build:omp", {
+      cwd: root,
+      stdio: "pipe",
+      timeout: 120000,
+    });
+  } catch (e: unknown) {
+    const err = e as { stderr?: Buffer; stdout?: Buffer };
+    error(
+      "omp-build",
+      `OMP build failed: ${err.stderr?.toString()?.slice(0, 200) || err.stdout?.toString()?.slice(0, 200) || "unknown error"}`,
+    );
+  }
+
+  const ompManifest = path.join(ompDir, "package.json");
+  if (!fs.existsSync(ompManifest)) {
+    error("omp-manifest", "axiom-omp/package.json not generated");
+  } else {
+    type OmpPkg = {
+      name?: string;
+      version?: string;
+      omp?: { extensions?: string[]; skills?: string[] };
+      pi?: { extensions?: string[]; skills?: string[] };
+    };
+    let ompPkg: OmpPkg | undefined;
+    try {
+      ompPkg = JSON.parse(fs.readFileSync(ompManifest, "utf8")) as OmpPkg;
+    } catch (e: unknown) {
+      error("omp-manifest", `axiom-omp/package.json parse error: ${(e as Error).message}`);
+    }
+    if (ompPkg) {
+      if (!ompPkg.name || !ompPkg.version) {
+        error("omp-manifest", "package.json missing required fields (name, version)");
+      } else {
+        console.log(`  ✓ OMP package manifest valid (${ompPkg.name} v${ompPkg.version})`);
+      }
+      const ccManifest = JSON.parse(
+        fs.readFileSync(path.join(pluginDir, "claude-code.json"), "utf8"),
+      ) as { version?: string };
+      if (ompPkg.version !== ccManifest.version) {
+        error(
+          "omp-version",
+          `OMP version ${ompPkg.version} != Claude Code version ${ccManifest.version}`,
+        );
+      }
+
+      const extPaths = [
+        ...(ompPkg.omp?.extensions ?? []),
+        ...(ompPkg.pi?.extensions ?? []),
+      ];
+      if (extPaths.length === 0) {
+        error("omp-fidelity", "built package declares no extensions");
+      }
+      for (const rel of extPaths) {
+        if (!fs.existsSync(path.join(ompDir, rel))) {
+          error("omp-fidelity", `built extension source missing: ${rel}`);
+        }
+      }
+
+      const ompSkillsDir = path.join(ompDir, "skills");
+      const ompAgentsDir = path.join(ompDir, "agents");
+      const ompCommandsDir = path.join(ompDir, "commands");
+      const sourceRouterNames = fs
+        .readdirSync(path.join(pluginDir, "skills"), { withFileTypes: true })
+        .filter(
+          (d: fs.Dirent) =>
+            d.isDirectory() &&
+            fs.existsSync(path.join(pluginDir, "skills", d.name, "SKILL.md")),
+        )
+        .map((d: fs.Dirent) => d.name);
+      const sourceAgentsDir = path.join(pluginDir, "agents");
+      const sourceAgentCount = fs.existsSync(sourceAgentsDir)
+        ? fs
+            .readdirSync(sourceAgentsDir)
+            .filter((f: string) => f.endsWith(".md"))
+            .filter((f: string) =>
+              isEmittableAgent(
+                parseFrontmatter(fs.readFileSync(path.join(sourceAgentsDir, f), "utf8")),
+              ),
+            ).length
+        : 0;
+      const sourceCommandCount = fs.existsSync(path.join(pluginDir, "commands"))
+        ? fs
+            .readdirSync(path.join(pluginDir, "commands"))
+            .filter((f: string) => f.endsWith(".md")).length
+        : 0;
+
+      const ompSkillCount = fs.existsSync(ompSkillsDir)
+        ? fs
+            .readdirSync(ompSkillsDir, { withFileTypes: true })
+            .filter(
+              (d: fs.Dirent) =>
+                d.isDirectory() &&
+                fs.existsSync(path.join(ompSkillsDir, d.name, "SKILL.md")),
+            ).length
+        : 0;
+      const ompAgentFiles = fs.existsSync(ompAgentsDir)
+        ? fs.readdirSync(ompAgentsDir).filter((f: string) => f.endsWith(".md"))
+        : [];
+      const ompCommandCount = fs.existsSync(ompCommandsDir)
+        ? fs.readdirSync(ompCommandsDir).filter((f: string) => f.endsWith(".md")).length
+        : 0;
+
+      if (ompSkillCount !== sourceRouterNames.length) {
+        error(
+          "omp-fidelity",
+          `built OMP has ${ompSkillCount} skill routers, expected ${sourceRouterNames.length}`,
+        );
+      } else {
+        console.log(`  ✓ Built OMP skill count matches source (${ompSkillCount})`);
+      }
+      if (ompAgentFiles.length !== sourceAgentCount) {
+        error(
+          "omp-fidelity",
+          `built OMP has ${ompAgentFiles.length} agents, expected ${sourceAgentCount}`,
+        );
+      } else {
+        console.log(`  ✓ Built OMP agent count matches source (${ompAgentFiles.length})`);
+      }
+      if (ompCommandCount !== sourceCommandCount) {
+        error(
+          "omp-fidelity",
+          `built OMP has ${ompCommandCount} commands, expected ${sourceCommandCount}`,
+        );
+      } else {
+        console.log(`  ✓ Built OMP command count matches source (${ompCommandCount})`);
+      }
+
+      let claudeOnly = 0;
+      for (const file of ompAgentFiles) {
+        const text = fs.readFileSync(path.join(ompAgentsDir, file), "utf8");
+        const body = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+        if (/^(model|color|hooks|skills):\s*/m.test(body)) claudeOnly++;
+      }
+      if (claudeOnly > 0) {
+        error(
+          "omp-fidelity",
+          `${claudeOnly} built OMP agent(s) retain Claude-only frontmatter keys`,
+        );
+      } else {
+        console.log("  ✓ Built OMP agents contain no Claude-only frontmatter");
+      }
+
+      const sourceBinDir = path.join(pluginDir, "bin");
+      const ompBinDir = path.join(ompDir, "bin");
+      const sourceBinaries = fs.existsSync(sourceBinDir)
+        ? fs
+            .readdirSync(sourceBinDir)
+            .filter((file: string) => fs.statSync(path.join(sourceBinDir, file)).isFile())
+        : [];
+      const missingBinaries = sourceBinaries.filter(
+        (file: string) => !fs.existsSync(path.join(ompBinDir, file)),
+      );
+      const driftedBinaries = sourceBinaries.filter((file: string) => {
+        const target = path.join(ompBinDir, file);
+        return (
+          fs.existsSync(target) &&
+          !fs.readFileSync(path.join(sourceBinDir, file)).equals(fs.readFileSync(target))
+        );
+      });
+      if (missingBinaries.length || driftedBinaries.length) {
+        error(
+          "omp-fidelity",
+          `built OMP binary parity failed (missing: ${missingBinaries.join(", ") || "none"}; drifted: ${driftedBinaries.join(", ") || "none"})`,
+        );
+      } else {
+        console.log(`  ✓ Built OMP ships all ${sourceBinaries.length} Axiom binaries`);
+      }
+    }
+  }
+
+  // Focused package test + typecheck (when the generated package has scripts).
+  const ompPkgForScripts = fs.existsSync(ompManifest)
+    ? (JSON.parse(fs.readFileSync(ompManifest, "utf8")) as {
+        scripts?: Record<string, string>;
+      })
+    : undefined;
+  if (ompPkgForScripts?.scripts?.test || ompPkgForScripts?.scripts?.typecheck) {
+    const fail = (check: string, label: string, output: string): never => {
+      const summary = output.match(/Tests\s+\d+.*|FAIL.*|error TS\d+.*|✗.*/gm);
+      const detail = summary ? summary.slice(0, 8).join("\n    ") : output.trim().slice(-300);
+      error(check, `axiom-omp ${label} failed${detail ? ":\n    " + detail : ""}`);
+      console.log(`\n✗ Phase 2 FAILED. Fix axiom-omp ${label} before deploying.`);
+      process.exit(1);
+    };
+    const run = (check: string, label: string, cmd: string, timeout: number): void => {
+      try {
+        execSync(cmd, { cwd: ompDir, stdio: "pipe", timeout });
+      } catch (e: unknown) {
+        const err = e as { stdout?: Buffer; stderr?: Buffer };
+        fail(check, label, err.stdout?.toString() || err.stderr?.toString() || "");
+      }
+    };
+    if (!fs.existsSync(path.join(ompDir, "node_modules"))) {
+      run("omp-install", "dependency install", "npm install --ignore-scripts --no-package-lock", 180000);
+    }
+    if (ompPkgForScripts.scripts?.test) {
+      run("omp-tests", "tests", "npm test", 120000);
+    }
+    if (ompPkgForScripts.scripts?.typecheck) {
+      run("omp-typecheck", "typecheck", "npm run typecheck", 120000);
+    }
+    console.log("  ✓ axiom-omp tests pass + typecheck clean");
+  } else if (fs.existsSync(ompManifest)) {
+    warn(
+      "omp-tests",
+      "axiom-omp package.json has no test/typecheck scripts — skipped focused package gate",
+    );
+  }
+
+  // Deterministic rebuild must leave OMP/catalog identical to staged/committed
+  // artifacts. Catches untracked trees and unstaged generator drift that the
+  // filesystem fidelity checks above cannot see.
+  assertOmpArtifactsMatchIndex("omp-build", gitStatus.gitAvailable);
+}
+
 // ── Phase 2 Gate ──
 // Phase-2 error() calls accumulate into totalErrors/errors[] but were never gated:
 // the only error gate ran at the end of Phase 1 (which process.exit's before Phase 2),
@@ -2178,7 +3111,7 @@ heading("Final Summary");
 console.log(
   `  Phase 1: ✓ Static validation (${skillFilesChecked} skills, ${agentFilesChecked} agents, ${commandFilesChecked} commands)`,
 );
-console.log("  Phase 2: ✓ Build validation (MCP tests + bundle + Codex + Go tools + VitePress + axiom-pi)");
+console.log("  Phase 2: ✓ Build validation (MCP tests + bundle + Codex + Go tools + VitePress + axiom-pi + OMP)");
 
 if (totalWarnings > 0) {
   console.log(`\n  ${totalWarnings} warning(s) — review above`);

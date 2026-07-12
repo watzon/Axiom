@@ -3,6 +3,11 @@
   "version": "27.0.0-beta.18",
   "description": "Battle-tested Claude Code and Codex skills, agents, and tools for modern xOS (iOS, iPadOS, tvOS, watchOS) development — Swift 6, SwiftUI, Liquid Glass, Apple Intelligence, and more",
   "type": "module",
+  "omp": {
+    "extensions": [
+      "axiom-omp/src/index.ts"
+    ]
+  },
   "pi": {
     "skills": [
       ".claude-plugin/plugins/axiom/skills"
@@ -12,7 +17,8 @@
     ]
   },
   "scripts": {
-    "build": "npm run build:codex && npm run build:mcp && npm run build:docs",
+    "build": "npm run build:omp && npm run build:codex && npm run build:mcp && npm run build:docs",
+    "build:omp": "node scripts/build-omp.ts",
     "build:codex": "node scripts/build-codex.ts",
     "build:mcp": "cd axiom-mcp && pnpm run build:bundle",
     "build:docs": "vitepress build docs",

@@ -12,6 +12,11 @@ layers Pi can't get from skills alone:
 - **Session and tool hooks** — the parts of Axiom's Claude Code hooks that are
   additive on Pi (skills cover the rest).
 
+> **OMP users:** prefer the generated first-class package instead —
+> `omp plugin link ./axiom-omp` (after `npm run build:omp`). That package embeds
+> this extension plus skills, agents, and commands. See
+> [Pi / OMP install](https://charleswiltgen.github.io/Axiom/start/pi-install).
+
 ## What it adds
 
 ### Commands
@@ -32,19 +37,34 @@ argument completions.
   and lists which Axiom command-line tools (`xclog`, `xcsym`, `xcui`, `xcprof`)
   are on your `PATH`. Gated to Apple projects; override with
   `AXIOM_SESSION_CONTEXT=always|never`.
-- **Swift write guardrail** (`tool_result`) — runs `swiftformat` on written
-  `.swift` files (when installed) and flags `@State` declarations missing an
-  explicit access level.
-- **Crash-file routing** (`tool_result`) — when a `.ips`/`.crash`/`.xccrashpoint`
-  file is read, suggests the right `xcsym` command.
+- **Swift write guardrails** (`tool_result`) — on `write`/`edit` of `.swift`
+  files, flags `@State` declarations missing an explicit access level and
+  SwiftData to-many `@Relationship` properties missing an `= []` default.
+  Does **not** run formatters on write (format-on-save was retired as
+  agentically hazardous).
+- **Crash-file routing** (`tool_call`) — when a `.ips`/`.crash`/`.xccrashpoint`
+  path is about to be read, suggests the right `xcsym` command before the
+  unsymbolicated file is loaded.
 - **Bash skill hints** (`tool_result`) — scans command output for known iOS
   error signatures and points at the matching skill.
 
 ## Install
 
-The recommended install gets the skills **and** this extension in one command —
-the repo's root `package.json` declares both via a `pi` manifest (`pi.skills` +
-`pi.extensions`):
+### Recommended: OMP first-class package
+
+```bash
+# from a local Axiom checkout
+npm run build:omp
+omp plugin link ./axiom-omp
+```
+
+Reload plugins or restart OMP/Pi. This delivers skills, agents, commands, and
+the runtime extension together.
+
+### Pi install (skills + this extension)
+
+The repo's root `package.json` declares skills and this extension via a `pi`
+manifest (`pi.skills` + `pi.extensions`):
 
 ```bash
 pi install git:github.com/CharlesWiltgen/Axiom

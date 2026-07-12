@@ -1,0 +1,24 @@
+{
+  "name": "axiom",
+  "version": "27.0.0-beta.18",
+  "description": "Battle-tested Claude Code skills, agents, and tools for modern xOS (iOS, iPadOS, macOS, watchOS, tvOS) development",
+  "author": {
+    "name": "Charles Wiltgen"
+  },
+  "license": "MIT",
+  "homepage": "https://charleswiltgen.github.io/Axiom/start/pi-install",
+  "repository": "https://github.com/CharlesWiltgen/Axiom.git",
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "commands": "./commands/",
+  "keywords": [
+    "omp",
+    "pi",
+    "pi-agent",
+    "ios",
+    "swift",
+    "swiftui",
+    "xcode",
+    "axiom"
+  ]
+}

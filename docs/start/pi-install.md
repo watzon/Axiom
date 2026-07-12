@@ -1,10 +1,20 @@
-# Pi Coding Agent
+# Pi / OMP Coding Agent
 
-Axiom installs into [Pi](https://pi.dev/) — the minimal, open-source terminal coding agent — with one native command that delivers its skills, its `/axiom-*` commands, and its hooks. Pi runs the same `SKILL.md` skills Axiom ships in Claude Code, so the expertise carries over with no conversion.
+Axiom installs into [Pi](https://pi.dev/) and OMP as a first-class plugin package:
+skills, agents, commands, and a TypeScript runtime extension (session + tool
+hooks). Pi also still accepts the skills-native path and a `pi install` of this
+repo; prefer the generated package when you want agents and a single link step.
 
 ## What You Get
 
-Axiom's full skill catalog — <!--ax:skills-->254<!--/ax--> skills covering:
+From `omp plugin link ./axiom-omp` (the generated package):
+
+- **27 domain skill routers** – the full <!--ax:skills-->261<!--/ax--> skills load on demand under them
+- **41 specialist agents** – OMP task agents (Claude-only frontmatter stripped; tools lowercased; `autoloadSkills` instead of Claude `skills`)
+- **15 `/axiom-*` commands** – same workflows as Claude Code / Pi
+- **Runtime extension** – session ground truth, Swift write guardrails, crash-file routing, bash skill hints
+
+Coverage spans:
 
 - **SwiftUI** – layout, navigation, animations, performance, architecture, debugging
 - **Data** – SwiftData, Core Data, GRDB, CloudKit, migrations, Codable
@@ -16,21 +26,80 @@ Axiom's full skill catalog — <!--ax:skills-->254<!--/ax--> skills covering:
 - **Apple Intelligence** – Foundation Models, on-device AI, CoreML
 - **Accessibility** – VoiceOver, Dynamic Type, WCAG compliance
 
-Pi keeps only the 27 router *descriptions* in context and loads each skill's full instructions — and the <!--ax:skills-->254<!--/ax--> skills beneath them — on demand ([progressive disclosure](https://pi.dev/docs/latest/skills)). That's the same two-layer routing Axiom is built around, so the catalog stays cheap on tokens.
+Pi/OMP keep only the 27 router *descriptions* in context and load each skill's full instructions — and the <!--ax:skills-->261<!--/ax--> skills beneath them — on demand ([progressive disclosure](https://pi.dev/docs/latest/skills)).
 
 ## Prerequisites
 
-You already have Pi (this is a Pi install guide — if not, grab it at [pi.dev](https://pi.dev/)). The commands below also need **git** (for `pi install`) or **Node.js 18+** (for the `npx skills` alternative).
+- **OMP** (preferred for the first-class package) or **Pi**
+- **git** and **Node.js 18+** (to build the package from a checkout)
+- Optional: **git** only if you use `pi install git:…` for the skills+extension path
 
 ## Installation
 
-### pi install (recommended)
+### OMP plugin link (recommended)
+
+From a local Axiom checkout:
+
+```bash
+git clone https://github.com/CharlesWiltgen/Axiom.git
+cd Axiom
+npm run build:omp
+omp plugin link ./axiom-omp
+```
+
+That links the self-contained package at `./axiom-omp` — skills, agents,
+commands, binaries, and the runtime extension (`omp.extensions` →
+`./src/index.ts`). Package-manager installs that load the package through npm
+(or an equivalent path/link that resolves `package.json#omp.extensions`) also
+deliver the runtime.
+
+Reload plugins by restarting OMP/Pi so the link is picked up.
+
+:::: tip Verifying Installation
+List plugins with `omp plugin list`. Inside the agent, type `/` — you should see
+`/axiom-*` commands and skill routers. Agents are available to the task-agent
+runtime from the package's `agents/` directory.
+::::
+
+### Marketplace install (content only)
+
+This repo ships an OMP marketplace catalog at `.omp-plugin/marketplace.json`
+that publishes **axiom** from `./axiom-omp` (version kept in lockstep with
+Claude releases).
+
+```bash
+omp plugin marketplace add CharlesWiltgen/Axiom
+omp plugin install axiom@axiom-marketplace
+```
+
+**Marketplace install is content-only:** it delivers skills, agents, and
+commands. Marketplace does **not** load `package.json#omp.extensions`, so the
+TypeScript runtime (session ground truth, Swift write guardrails, crash-file
+routing, bash skill hints) is **not** activated by marketplace install alone.
+
+If you need the runtime hooks, use one of:
+
+```bash
+# local checkout (recommended for full package)
+npm run build:omp
+omp plugin link ./axiom-omp
+```
+
+…or a Git/npm link/install path that goes through the package manager and
+therefore resolves `omp.extensions`. Always run `npm run build:omp` before
+publishing or tagging so `./axiom-omp` exists and matches the catalog version.
+
+### pi install (skills + extension, no generated agents tree)
 
 ```bash
 pi install git:github.com/CharlesWiltgen/Axiom
 ```
 
-One command, everything. Pi clones the repo, reads its `pi` manifest (`pi.skills` + `pi.extensions`), and loads the **27 skills** plus the **axiom-pi extension** — the `/axiom-*` commands and the hooks. There's no build step (Pi runs the extension's TypeScript directly) and no npm package to publish.
+Pi clones the repo, reads the root `pi` manifest (`pi.skills` +
+`pi.extensions`), and loads the **27 skill routers** plus the **axiom-pi**
+extension (commands + hooks). There is no build step for this path (Pi runs the
+extension TypeScript directly). This path does **not** install the transformed
+OMP agents tree — use `omp plugin link ./axiom-omp` for that.
 
 For the current project only:
 
@@ -38,33 +107,25 @@ For the current project only:
 pi install git:github.com/CharlesWiltgen/Axiom -l
 ```
 
-::: tip Verifying Installation
-Run `pi list` to see the installed package. Inside Pi, type `/` — you'll see both the `/skill:axiom-*` skills and the `/axiom-*` commands.
-:::
-
-### npx skills (cross-agent alternative)
+### npx skills (skills only)
 
 ```bash
 npx skills add CharlesWiltgen/Axiom -a pi -g
 ```
 
-This installs the **27 skills only** — no commands or hooks. It's the same [skills.sh](https://skills.sh/) installer Codex, Cursor, and Claude Code use, so reach for it when you want one cross-agent workflow or just the skills. `-a pi` targets Pi; `-g` is global (omit it for a project-scoped `.pi/skills/` you can commit). To add the commands and hooks on top, see [Commands and Hooks](#commands-and-hooks).
+This installs the **27 skill routers only** — no commands, hooks, or agents.
+Reach for it when you want one cross-agent skills workflow. To add
+commands/hooks on top without the full OMP package, see
+[Commands and Hooks](#commands-and-hooks).
 
-### Manual (clone and point Pi at the skills)
-
-To run from a checkout, clone the repo and point Pi at the skills directory:
+### Manual (skills path only)
 
 ```bash
 cd ~ && git clone https://github.com/CharlesWiltgen/Axiom.git
-```
-
-Pass it per-session with the repeatable `--skill` flag:
-
-```bash
 pi --skill ~/Axiom/.claude-plugin/plugins/axiom/skills
 ```
 
-…or make it permanent in your Pi settings:
+…or permanently in Pi settings:
 
 ```json
 {
@@ -72,28 +133,50 @@ pi --skill ~/Axiom/.claude-plugin/plugins/axiom/skills
 }
 ```
 
-Pi discovers each of the 27 router `SKILL.md` files recursively from this one path. Run `cd ~/Axiom && git pull` to update.
-
 ## Commands and Hooks
 
-The recommended `pi install` already includes the **axiom-pi** extension. (The `npx skills` and manual paths are skills-only; if you used one, add the extension by symlinking the repo's `axiom-pi/` into Pi's extensions directory — `ln -s ~/Axiom/axiom-pi ~/.pi/agent/extensions/axiom-pi` — or switch to `pi install`.)
+The OMP package (via `omp plugin link` or another package-manager install that
+loads `omp.extensions`) and `pi install` both include the runtime extension. It
+adds:
 
-It adds:
+- **Commands** – `/axiom-fix-build`, `/axiom-audit <area>`, `/axiom-health-check`,
+  `/axiom-analyze-crash`, `/axiom-profile`, `/axiom-console`, `/axiom-ui`, and 8
+  more. Each triggers the matching skill inline.
+- **Session ground truth** (`before_agent_start`) – injects the iOS/Xcode version
+  rules and lists which Axiom tools are on your `PATH`. Gated to Apple projects;
+  override with `AXIOM_SESSION_CONTEXT=always|never`.
+- **Swift write guardrails** (`tool_result`) – on `write`/`edit` of `.swift`
+  files, flags `@State` without an access level and to-many `@Relationship`
+  properties missing `= []`. Does **not** run `swiftformat` or any formatter on
+  write (format-on-save was retired as agentically hazardous).
+- **Crash-file routing** (`tool_call`) – when a `.ips`/`.crash`/`.xccrashpoint`
+  path is about to be read, suggests the right `xcsym` command first.
+- **Bash skill hints** (`tool_result`) – surfaces skill suggestions from known
+  iOS error signatures in command output.
 
-- **Commands** – `/axiom-fix-build`, `/axiom-audit <area>`, `/axiom-health-check`, `/axiom-analyze-crash`, `/axiom-profile`, `/axiom-console`, `/axiom-ui`, and 8 more. Each triggers the matching skill inline.
-- **Session guardrail** – injects the iOS/Xcode version ground truth (so the agent never claims iOS 26 "doesn't exist") and lists which Axiom tools are on your PATH. Gated to Apple projects; override with `AXIOM_SESSION_CONTEXT=always|never`.
-- **Tool hooks** – runs `swiftformat` on Swift writes, flags `@State` without an access level, routes crash-file reads to `xcsym`, and surfaces skill hints from command output.
+Marketplace install alone does **not** load this extension. If you used
+marketplace, `npx skills`, or the manual skills path only, add the runtime by
+linking the generated package (`omp plugin link ./axiom-omp`) or symlinking
+`axiom-pi/`:
+
+```bash
+ln -s ~/Axiom/axiom-pi ~/.pi/agent/extensions/axiom-pi
+```
 
 ## Built-in Tools (xclog, xcsym, xcui, xcprof)
 
-Axiom ships four command-line tools — `xclog` (console capture), `xcsym` (crash symbolication), `xcui` (simulator UI/accessibility), and `xcprof` (performance traces). They're prebuilt binaries, and no install method puts them on your `PATH` automatically. Clone the repo and symlink them:
+Axiom ships four command-line tools — `xclog` (console capture), `xcsym` (crash
+symbolication), `xcui` (simulator UI/accessibility), and `xcprof` (performance
+traces). They're prebuilt binaries. The OMP package copies them under
+`axiom-omp/bin/`; no install method puts them on your `PATH` automatically.
+Symlink them:
 
 ```bash
-cd ~ && git clone https://github.com/CharlesWiltgen/Axiom.git
+# from a built package
+ln -sf ~/Axiom/axiom-omp/bin/* /usr/local/bin/
+# or from the Claude plugin tree
 ln -sf ~/Axiom/.claude-plugin/plugins/axiom/bin/* /usr/local/bin/
 ```
-
-With the binaries available, ask Pi to "capture the simulator console" or "symbolicate this crash" and the `axiom-tools` skill (plus the extension's session hook) will drive them.
 
 ## Usage
 
@@ -106,7 +189,7 @@ Skills activate automatically based on your questions. Just ask:
 "I need to add a database column safely"
 ```
 
-To force a specific skill, invoke it as a command — Pi registers every skill as `/skill:<name>`, and the extension adds the `/axiom-*` commands:
+Force a skill or command:
 
 ```
 /skill:axiom-build
@@ -117,49 +200,72 @@ To force a specific skill, invoke it as a command — Pi registers every skill a
 ## Updating
 
 ```bash
-pi update          # if you used pi install
-npx skills update  # if you used npx skills
+cd ~/Axiom && git pull && npm run build:omp
+omp plugin link ./axiom-omp   # re-link if needed, then restart OMP/Pi
+pi update                     # if you used pi install
+npx skills update             # if you used npx skills
 ```
 
-For the manual method, run `cd ~/Axiom && git pull`.
+For a marketplace install, re-run `omp plugin install axiom@axiom-marketplace`
+(after `omp plugin marketplace add CharlesWiltgen/Axiom` if needed), then restart
+the agent. Remember marketplace remains content-only — re-link `./axiom-omp` if
+you also need the runtime.
 
-## Removing
+## Removing / Uninstall
 
 ```bash
+# linked / package-manager install of the generated package
+omp plugin uninstall axiom-omp
+
+# marketplace install
+omp plugin uninstall axiom@axiom-marketplace
+
+# other install paths
 pi remove git:github.com/CharlesWiltgen/Axiom   # if you used pi install
 npx skills remove -a pi -g                       # if you used npx skills
 ```
 
+After uninstall, restart the agent so the package disappears from `/`
+completions.
+
 ## Differences from Claude Code
 
-Pi consumes Axiom's skills natively, and `pi install` adds the [commands and hooks](#commands-and-hooks) via the axiom-pi extension. The one thing it can't match is Claude Code's autonomous, parallel agents — Pi has no sub-agent system.
-
-| Feature | Claude Code | Pi |
-|---------|-------------|----|
-| Skills | Full catalog | 27 routers — the full <!--ax:skills-->254<!--/ax--> skills, loaded on demand |
-| Agents | <!--ax:agents-->40<!--/ax--> autonomous auditors | Not supported — Pi has no sub-agent system |
-| Commands | <!--ax:commands-->15<!--/ax--> `/axiom:*` commands | `/axiom-*` — included with `pi install` |
-| Hooks | Session + tool hooks | Included with `pi install` |
-| Built-in tools | Bundled on the plugin's PATH | Run via Pi's shell once added to your PATH (see above) |
-| Installation | `/plugin marketplace add` | `pi install git:…/Axiom` (or `npx skills … -a pi` for skills only) |
-
-The audits those agents run (memory leaks, concurrency, Core Data safety, and so on) still run as skills — ask Pi to "audit my code for memory leaks", or use `/axiom-audit memory`. What Pi can't replicate is the parallel, isolated-context fan-out Claude Code's agents provide.
+| Feature | Claude Code | OMP / Pi |
+|---------|-------------|----------|
+| Skills | Full catalog | 27 routers — the full <!--ax:skills-->261<!--/ax--> skills, loaded on demand |
+| Agents | <!--ax:agents-->41<!--/ax--> autonomous auditors | <!--ax:agents-->41<!--/ax--> via `omp plugin link ./axiom-omp` or marketplace (content-only); not via plain `pi install` |
+| Commands | <!--ax:commands-->15<!--/ax--> `/axiom:*` commands | `/axiom-*` — included with the OMP package or `pi install` |
+| Hooks | Session + tool hooks | Via `omp plugin link` / package-manager path (`omp.extensions`); **not** via marketplace |
+| Built-in tools | Bundled on the plugin's PATH | Symlink from `axiom-omp/bin` (see above) |
+| Installation | `/plugin marketplace add` | `omp plugin link ./axiom-omp` (recommended); marketplace is content-only |
 
 ## Troubleshooting
 
-### Skills or commands not appearing in Pi
+### Skills or commands not appearing
 
-- Run `pi list` (for `pi install`) or `npx skills list -g` (for `npx skills`) to verify what's installed.
-- Confirm Pi is reading the location: global skills live in `~/.pi/agent/skills/` (or `~/.agents/skills/`); project skills in `.pi/skills/` (or `.agents/skills/`). Project resources load only after you trust the directory.
-- If the `/axiom-*` commands are missing, you installed skills only — add the extension (see [Commands and Hooks](#commands-and-hooks)).
+- Confirm you ran `npm run build:omp` and `omp plugin link ./axiom-omp`.
+- Restart the agent after linking or installing.
+- Run `omp plugin list` / `pi list` to see what's installed.
+- If only skills are missing under Pi, confirm the skills path or that you linked the full package rather than skills-only `npx skills`.
+
+### Runtime hooks not firing after marketplace install
+
+Expected: marketplace does not load `omp.extensions`. Run
+`omp plugin link ./axiom-omp` (or another package-manager install of the
+generated package), then restart.
+
+### Agents missing under Pi
+
+Plain `pi install` does not install the transformed agents tree. Use
+`omp plugin link ./axiom-omp` (or marketplace for agents **without** the runtime).
 
 ### A skill's instructions never load
 
-Pi loads full instructions on demand. If a match isn't triggering, name the skill explicitly with `/skill:axiom-<name>`.
+Name the skill explicitly with `/skill:axiom-<name>`.
 
 ## Also Available
 
-- **[Claude Code](/start/install)** – Full Axiom experience with <!--ax:agents-->40<!--/ax--> autonomous agents and <!--ax:commands-->15<!--/ax--> commands
+- **[Claude Code](/start/install)** – Full Axiom experience with <!--ax:agents-->41<!--/ax--> autonomous agents and <!--ax:commands-->15<!--/ax--> commands
 - **[Codex Plugin](/start/codex-install)** – Native skills for the OpenAI Codex CLI, web app, and IDE extensions
 - **[MCP Server](/start/mcp-install)** – Skills in VS Code, Cursor, Gemini CLI, and any MCP-compatible tool
 - **[Xcode Integration](/start/xcode-setup)** – Direct Xcode MCP bridge for in-editor assistance

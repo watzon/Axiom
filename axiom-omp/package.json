@@ -1,0 +1,68 @@
+{
+  "name": "axiom-omp",
+  "version": "27.0.0-beta.18",
+  "private": true,
+  "type": "module",
+  "description": "Battle-tested Claude Code skills, agents, and tools for modern xOS (iOS, iPadOS, macOS, watchOS, tvOS) development",
+  "omp": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "src",
+    "skills",
+    "commands",
+    "agents",
+    "bin",
+    "README.md",
+    "LICENSE",
+    ".claude-plugin"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "omp",
+    "pi",
+    "pi-agent",
+    "ios",
+    "swift",
+    "swiftui",
+    "xcode",
+    "axiom"
+  ],
+  "author": "Charles Wiltgen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CharlesWiltgen/Axiom.git",
+    "directory": "axiom-omp"
+  },
+  "homepage": "https://charleswiltgen.github.io/Axiom/start/pi-install",
+  "bugs": {
+    "url": "https://github.com/CharlesWiltgen/Axiom/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8",
+    "@oh-my-pi/pi-coding-agent": "^16.4.5"
+  }
+}

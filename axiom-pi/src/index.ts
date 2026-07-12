@@ -4,8 +4,8 @@
  * Skills are installed separately (`npx skills add CharlesWiltgen/Axiom -a pi`).
  * This extension adds the two layers Pi can't get from skills alone:
  *   - the `/axiom-*` commands (trigger the matching skill inline), and
- *   - the SessionStart / tool hooks (version ground truth, Swift guardrails,
- *     crash-file routing, Bash skill hints).
+ *   - the SessionStart / UserPromptSubmit / tool hooks (version ground truth,
+ *     per-turn skill routing, Swift guardrails, crash-file routing, Bash skill hints).
  */
 
 import type {
@@ -25,6 +25,7 @@ import {
   type ResolvedTool,
 } from "./session.ts";
 import { crashFileHint, inputPath, toolResultHint } from "./guardrails.ts";
+import { routingContext } from "./prompt-routing.ts";
 
 export default function axiomPi(pi: ExtensionAPI): void {
   // --- Commands: /axiom-<name> → trigger the matching skill ----------------
@@ -69,10 +70,17 @@ export default function axiomPi(pi: ExtensionAPI): void {
     return cachedContext;
   }
 
+  // --- Per-turn prompt routing (Claude UserPromptSubmit) -------------------
+  // Session ground truth is cached once; routing is recomputed from the turn's
+  // prompt every time. Routing appends even when session context is gated off.
   pi.on("before_agent_start", (event: BeforeAgentStartEvent, ctx) => {
-    const context = axiomContextForSession(ctx.cwd);
-    if (!context) return;
-    return { systemPrompt: `${event.systemPrompt}\n\n${context}` };
+    const sessionContext = axiomContextForSession(ctx.cwd);
+    const routeContext = routingContext(event.prompt);
+    if (!sessionContext && !routeContext) return;
+    let systemPrompt = event.systemPrompt;
+    if (sessionContext) systemPrompt = `${systemPrompt}\n\n${sessionContext}`;
+    if (routeContext) systemPrompt = `${systemPrompt}\n\n${routeContext}`;
+    return { systemPrompt };
   });
 
   // --- Pre-read hook: route crash-file Reads to xcsym ----------------------
